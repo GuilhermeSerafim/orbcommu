@@ -31,7 +31,7 @@ function EsqueletoPedidos({ tamanho }: { tamanho: FiltroFila["tamanho"] }) {
         <Skeleton className="esqueleto-detalhe" />
       </div>
       <div className="estado-pedido"><Skeleton className="esqueleto-situacao" /></div>
-      <Skeleton className="abrir-historico esqueleto-historico" />
+      <Skeleton className="abrir-historico" />
     </li>)}
   </ul>
 }

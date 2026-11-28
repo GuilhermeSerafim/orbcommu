@@ -10,6 +10,8 @@ test.use({ userAgent: devices["Pixel 7"].userAgent })
 async function conferirHistorico(page: Page, nome: string, acao: string, autor?: string) {
   const titulo = `Histórico de ${nome}`
   const abrir = page.getByRole("button", { name: titulo, exact: true })
+  await expect(abrir).toHaveText("")
+  await expect(abrir.locator("svg")).toBeVisible()
   await abrir.click()
   const dialogo = page.getByRole("dialog", { name: titulo, exact: true })
   const registro = dialogo.getByRole("listitem").filter({ has: page.getByText(acao, { exact: true }) })
