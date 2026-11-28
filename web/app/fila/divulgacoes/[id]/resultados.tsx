@@ -5,6 +5,7 @@ import { useTransition } from "react"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
 import type { ResultadoDivulgacao } from "@/lib/divulgacoes"
 import { mostrarDia } from "@/lib/periodo-divulgacao"
@@ -19,7 +20,10 @@ export default function Resultados({ dados }: Readonly<{ dados: ResultadoDivulga
   const dias = dados.dias.slice(-14).map(d => ({ ...d, data: mostrarDia(d.dia) }))
   return <section className="resultados-edicao" aria-labelledby="titulo-resultados">
     <div className="linha-resultados"><h2 id="titulo-resultados">Resultados da divulgação</h2>
-      <Button variant="ghost" disabled={atualizando} onClick={() => atualizar(() => router.refresh())}><RefreshCw />Atualizar</Button></div>
+      <Button variant="ghost" disabled={atualizando} aria-busy={atualizando || undefined}
+        onClick={() => atualizar(() => router.refresh())}>
+        {atualizando ? <>Atualizando… <IndicadorEspera /></> : <><RefreshCw />Atualizar</>}
+      </Button></div>
     <dl className="metricas-edicao">
       <div><dt>Aberturas do link ou QR</dt><dd>{aberturas}</dd></div>
       <div><dt>Pessoas que pediram entrada</dt><dd>{solicitantes}</dd></div>

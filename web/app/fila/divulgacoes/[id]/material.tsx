@@ -4,11 +4,18 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Copy, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { encerrar } from "../acoes"
 
-export function Material({ caminho, id }: Readonly<{ caminho: string; id: string }>) {
+type MaterialProps = Readonly<{ caminho: string; id: string }>
+
+export function Material(props: MaterialProps) {
+  return <MaterialDaEdicao key={props.caminho} {...props} />
+}
+
+function MaterialDaEdicao({ caminho, id }: MaterialProps) {
   const [link, definirLink] = useState("")
   const [png, definirPng] = useState("")
   const [erroQR, falhaQR] = useState(false)
@@ -28,7 +35,9 @@ export function Material({ caminho, id }: Readonly<{ caminho: string; id: string
   }
   return <section className="material-edicao" aria-labelledby="titulo-material">
     <div className="imagem-qr">{png ? <img src={png} width="160" height="160" alt="QR da divulgação" />
-      : <span role="status">{erroQR ? "Não foi possível gerar o QR." : "Gerando QR…"}</span>}</div>
+      : <span role="status" className="estado-qr">{erroQR ? "Não foi possível gerar o QR." : <>
+        <IndicadorEspera tamanho={24} />Gerando QR…
+      </>}</span>}</div>
     <div className="material-conteudo"><h2 id="titulo-material">Compartilhar divulgação</h2>
       <div className="campo"><Label htmlFor="link-divulgacao">Link da divulgação</Label>
         <Input id="link-divulgacao" value={link} readOnly onFocus={e => e.currentTarget.select()} /></div>
@@ -46,6 +55,7 @@ export function Encerramento({ id }: Readonly<{ id: string }>) {
   const [pendente, iniciar] = useTransition()
   const [erro, informar] = useState("")
   function concluir() {
+    informar("")
     iniciar(async () => {
       try {
         if (await encerrar(id)) { dialogo.current?.close(); router.refresh(); return }
@@ -55,11 +65,14 @@ export function Encerramento({ id }: Readonly<{ id: string }>) {
   }
   return <div className="encerramento-edicao">
     <Button variant="ghost" onClick={() => { informar(""); dialogo.current?.showModal() }}>Encerrar divulgação</Button>
-    <dialog ref={dialogo} className="confirmar-edicao" aria-labelledby="titulo-encerrar">
+    <dialog ref={dialogo} className="confirmar-edicao" aria-labelledby="titulo-encerrar"
+      onCancel={evento => { if (pendente) evento.preventDefault() }}>
       <h2 id="titulo-encerrar">Encerrar divulgação?</h2>
       <p>O link e o QR deixam de receber pedidos imediatamente. Os pedidos já recebidos continuam na fila.</p>
       <div className="botoes-material"><Button variant="outline" disabled={pendente} onClick={() => dialogo.current?.close()}>Voltar</Button>
-        <Button variant="destructive" disabled={pendente} onClick={concluir}>Encerrar de vez</Button></div>
+        <Button variant="destructive" disabled={pendente} aria-busy={pendente || undefined} onClick={concluir}>
+          {pendente ? <>Encerrando… <IndicadorEspera /></> : "Encerrar de vez"}
+        </Button></div>
       {erro && <p role="alert">{erro}</p>}
     </dialog>
   </div>

@@ -7,6 +7,7 @@ import { DayPicker, type DateRange } from "react-day-picker"
 import { ptBR } from "react-day-picker/locale"
 import "react-day-picker/style.css"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { mostrarDia } from "@/lib/periodo-divulgacao"
@@ -51,6 +52,8 @@ export default function CriarDivulgacao({ id, hoje }: Readonly<{ id: string; hoj
         <Button type="button" variant="outline" disabled={!primeiro} onClick={() => abrir(false)}>Aplicar período</Button></div>}
       <small>Datas de São Paulo, incluindo o último dia.</small></div>
     {erro && <p className="aviso-erro" role="alert">{erro}</p>}
-    <Button type="submit" disabled={pendente}><QrCode />{pendente ? "Gerando…" : "Gerar link e QR"}</Button>
+    <Button type="submit" disabled={pendente} aria-busy={pendente || undefined}>
+      {pendente ? <>Gerando… <IndicadorEspera /></> : <><QrCode />Gerar link e QR</>}
+    </Button>
   </form>
 }

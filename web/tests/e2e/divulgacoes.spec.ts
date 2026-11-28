@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { readFile } from "node:fs/promises"
 import { expect } from "@playwright/test"
 import { test } from "../support/playwright"
 import { banco } from "../support/banco"
@@ -41,11 +42,36 @@ test("da divulgação ao pedido e aos resultados, com acesso por perfil", async 
     await page.getByRole("button", { name: "Aplicar período" }).click()
     await page.getByRole("button", { name: "Gerar link e QR" }).click()
     await expect(page.getByRole("heading", { name: nomeEvento })).toBeVisible()
-    const link = await page.getByLabel("Link da divulgação").inputValue()
     const edicao = page.url()
+    const scripts = Promise.withResolvers<void>()
+    const chunks = "**/_next/static/chunks/*.js"
+    await page.route(chunks, async route => {
+      await scripts.promise
+      await route.continue()
+    })
+    try {
+      await page.goto(edicao, { waitUntil: "commit" })
+      const esperaQR = page.getByRole("status").filter({ hasText: "Gerando QR…" })
+      await expect(esperaQR.locator('.indicador-espera[data-tamanho="24"]')).toBeVisible()
+      await expect(page.getByRole("link", { name: "Baixar QR" })).toHaveCount(0)
+    } finally {
+      scripts.resolve()
+      await page.unroute(chunks)
+    }
+    const qr = page.getByRole("img", { name: "QR da divulgação" })
+    await expect(qr).toHaveCSS("width", "160px")
+    await expect(qr).toHaveCSS("height", "160px")
+    const link = await page.getByLabel("Link da divulgação").inputValue()
+    const baixar = page.getByRole("link", { name: "Baixar QR" })
+    const png = await baixar.getAttribute("href")
+    expect(png).toMatch(/^data:image\/png;base64,/)
     const download = page.waitForEvent("download")
-    await page.getByRole("link", { name: "Baixar QR" }).click()
-    expect((await download).suggestedFilename()).toMatch(/\.png$/)
+    await baixar.click()
+    const arquivo = await download
+    expect(arquivo.suggestedFilename()).toBe(`orbcommu-${new URL(edicao).pathname.split("/").at(-1)}.png`)
+    const conteudo = await readFile(await arquivo.path())
+    expect(conteudo.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a")
+    expect(conteudo.toString("base64")).toBe(png?.split(",")[1])
     await usarCasoPedido(async caso => {
       const previa = await visitante.request.get(link, { headers: { "User-Agent": "Twitterbot/1.0" } })
       const cabecalho = (await previa.text()).split("</head>")[0]
@@ -59,12 +85,37 @@ test("da divulgação ao pedido e aos resultados, com acesso por perfil", async 
       expect(await caso.linhas()).toMatchObject([{ origem: nomeEvento }])
       await fazerLogin(consulta, contas.leitora)
       await expect(consulta.getByRole("heading", { name: "Fila de entrada" })).toBeVisible()
+      await consulta.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(edicao).origin })
+      await consulta.context().addInitScript(() => {
+        HTMLCanvasElement.prototype.toDataURL = () => { throw new Error("Falha simulada do canvas") }
+      })
       await consulta.goto(edicao)
+      await expect(consulta.getByText("Não foi possível gerar o QR.")).toBeVisible()
+      await expect(consulta.getByRole("link", { name: "Baixar QR" })).toHaveCount(0)
+      await expect(consulta.getByLabel("Link da divulgação")).toHaveValue(link)
+      await consulta.getByRole("button", { name: "Copiar link" }).click()
+      await expect(consulta.getByText("Link copiado.")).toBeVisible()
+      expect(await consulta.evaluate(() => navigator.clipboard.readText())).toBe(link)
       await expect(consulta.getByText("0 de 1 pessoa com entrada confirmada")).toBeVisible()
       await expect(consulta.getByRole("button", { name: "Encerrar divulgação" })).toHaveCount(0)
       await visitante.goto(link)
       await page.getByRole("button", { name: "Encerrar divulgação" }).click()
-      await page.getByRole("button", { name: "Encerrar de vez" }).click()
+      const encerramento = Promise.withResolvers<void>()
+      await page.route(edicao, async route => {
+        if (route.request().method() === "POST") await encerramento.promise
+        await route.continue()
+      })
+      try {
+        const dialogo = page.getByRole("dialog", { name: "Encerrar divulgação?" })
+        await dialogo.getByRole("button", { name: "Encerrar de vez" }).click()
+        const encerrando = dialogo.getByRole("button", { name: "Encerrando…" })
+        await expect(encerrando).toBeDisabled()
+        await expect(encerrando.locator(".indicador-espera")).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(dialogo).toBeVisible()
+      } finally {
+        encerramento.resolve()
+      }
       await expect(page.getByText("Encerrada", { exact: true })).toBeVisible()
       await visitante.getByLabel("Como você quer ser chamado?").fill(caso.pedido.nome)
       await visitante.getByLabel("WhatsApp com DDD").fill(caso.pedido.telefone)
