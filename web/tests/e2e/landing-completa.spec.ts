@@ -82,9 +82,6 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   const perguntaSobreOrb = "O que posso pedir ao Orb pelo WhatsApp?"
   const perguntaSobreGrupos = "Posso usar um grupo de WhatsApp que já existe?"
   const perguntas = [
-    "Como organizo as inscrições de uma turma com 20 vagas?",
-    "Como acesso o plano Free?",
-    "Como sei quem já entrou no grupo?",
     "Como descubro qual divulgação trouxe mais inscrições?",
     "Qual é a diferença entre Free, Pro e Premium?",
     perguntaSobreOrb,

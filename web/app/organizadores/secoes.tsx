@@ -19,9 +19,6 @@ const etapas = [
 ]
 
 const perguntas = [
-  ["Como organizo as inscrições de uma turma com 20 vagas?", "Compartilhe o link ou o QR Code de inscrição. Os pedidos aparecem no painel em ordem de chegada. Sua equipe escolhe quem convidar para as 20 vagas. Se alguém desistir, a fila mostra quem ainda espera."],
-  ["Como acesso o plano Free?", "Clique em “Acessar o Free” e entre com o e-mail e a senha da sua conta de equipe. O painel abre na fila de pedidos."],
-  ["Como sei quem já entrou no grupo?", "Depois de enviar o convite, confira no WhatsApp se a pessoa entrou. Abra o pedido no painel e clique em “Confirmar entrada”. Assim sua equipe distingue quem recebeu o convite de quem já está no grupo."],
   ["Como descubro qual divulgação trouxe mais inscrições?", "Use um link de divulgação para cada canal. No painel, cada divulgação mostra quantas vezes o formulário foi aberto, quantas pessoas pediram para entrar e quantas tiveram a entrada confirmada. O QR Code e o link da mesma divulgação contam juntos."],
   ["Qual é a diferença entre Free, Pro e Premium?", "No Free, sua equipe analisa os pedidos e envia cada convite. O Pro automatiza os convites e lembretes conforme as regras da equipe. O Premium inclui o Pro e acrescenta o Orb, que recebe comandos pelo WhatsApp. A mensalidade dos planos pagos é por organização."],
   ["O que posso pedir ao Orb pelo WhatsApp?", "No Premium, você pode pedir “Orb, crie o workshop de sábado com 20 vagas e me mande o QR Code de inscrição”. Se a equipe conectar o Google Calendar, o Orb também pode atualizar o horário na agenda. Durante as inscrições, você pode pedir que ele chame os próximos aprovados."],
