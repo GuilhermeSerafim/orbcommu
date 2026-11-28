@@ -80,6 +80,9 @@ for (const largura of [390, 1280]) {
       await expect(lista.getByRole("status")).toHaveText("Carregando pedidos…")
       await expect(contadores).toHaveCount(4)
       await expect(contadores.first()).toBeVisible()
+      const conversao = page.getByRole("region", { name: "Quantos pedidos viraram entrada?" })
+      const legenda = conversao.locator("p [data-slot=skeleton]")
+      await expect(legenda).toHaveCSS("width", "160px")
       await expect(grafico.getByRole("tabpanel").locator("[data-slot=skeleton]").first()).toBeVisible()
       await expect(page.getByRole("button", { name: /^Para analisar\./ })).toBeEnabled()
 
@@ -107,6 +110,37 @@ for (const largura of [390, 1280]) {
     }
   })
 }
+
+test("mantém o foco ao carregar os indicadores novamente", async ({ page }) => {
+  const contas = await criarOperadores()
+  const resposta = Promise.withResolvers<void>()
+  let tentarNovamente = false
+  try {
+    await page.route("**/api/fila/resumo?**", async rota => {
+      if (!tentarNovamente) {
+        await rota.fulfill({ status: 500 })
+        return
+      }
+      await resposta.promise
+      await rota.continue()
+    })
+    await fazerLogin(page, contas.leitora)
+    const botao = page.getByRole("button", { name: "Tentar carregar indicadores" })
+    await botao.focus()
+    tentarNovamente = true
+    await botao.press("Enter")
+    const titulo = page.getByRole("heading", { name: "Pendências da fila" })
+    await expect(titulo).toBeFocused()
+    await expect(page.getByText("Carregando indicadores…")).toBeVisible()
+
+    resposta.resolve()
+    await expect(page.getByText("Carregando indicadores…")).toHaveCount(0)
+    await expect(titulo).toBeFocused()
+  } finally {
+    resposta.resolve()
+    await contas.limpar()
+  }
+})
 
 test("busca a partir da página dois", async ({ page }) => {
   const contas = await criarOperadores()
