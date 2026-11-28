@@ -120,6 +120,58 @@ test("compartilha conversa, aprovação e encerramento entre contas", async ({ p
   }
 })
 
+test("identifica a chamada pendente e mantém a confirmação manual", async ({ page }) => {
+  const contas = await criarOperadores()
+  const pessoa = criarCasoPedido()
+  try {
+    await comFixtureConvite("meet-up-tech-sp", async convite => {
+      await banco.query("insert into orbcommu.convites_do_grupo values ('meet-up-tech-sp',$1) on conflict (comunidade) do update set convite = excluded.convite", [convite])
+      await banco.query("insert into orbcommu.pedidos (comunidade,nome,telefone,origem,situacao) values ('meet-up-tech-sp',$1,$2,'Link geral','Aguardando vaga')", [pessoa.pedido.nome, pessoa.pedido.telefone])
+      await fazerLogin(page, contas.primeira)
+      await page.getByLabel("Pesquisar").fill(pessoa.pedido.nome)
+      const linha = page.getByRole("listitem").filter({ hasText: pessoa.pedido.nome })
+      const confirmar = linha.getByRole("button", { name: "Confirmar envio" })
+      const chamar = linha.getByRole("button", { name: "Chamar", exact: true })
+      await expect(chamar).toBeVisible()
+      await page.context().route("https://wa.me/**", route => route.fulfill({ body: "Conversa simulada" }))
+      const resposta = Promise.withResolvers<void>()
+      let posts = 0
+      await page.route("**/fila", async route => {
+        const pedido = route.request()
+        if (pedido.method() === "POST" && pedido.headers()["next-action"]) {
+          posts++
+          await resposta.promise
+        }
+        await route.continue()
+      })
+      const abriu = page.context().waitForEvent("page")
+      try {
+        await chamar.press("Enter")
+        const aba = await abriu
+        expect(aba.url()).toBe("about:blank")
+        await page.bringToFront()
+        await page.keyboard.press("Enter")
+        const pendente = linha.getByRole("button", { name: "Chamando…" })
+        await expect(pendente).toHaveAttribute("aria-disabled", "true")
+        await expect(pendente).toBeFocused()
+        await expect.poll(() => posts).toBe(1)
+        await expect(confirmar).toHaveCount(0)
+      } finally {
+        resposta.resolve()
+      }
+      const aba = await abriu
+      await expect(aba).toHaveURL(url => url.hostname === "wa.me" && url.pathname === "/" + pessoa.pedido.telefone)
+      await aba.close()
+      await expect(confirmar).toBeEnabled()
+      await expect(linha.locator(".situacao")).toBeFocused()
+      expect(posts).toBe(1)
+      expect((await pessoa.linhas())[0].enviado_em).toBeNull()
+    })
+  } finally {
+    await Promise.all([pessoa.limpar(), contas.limpar()])
+  }
+})
+
 test("compartilha o link do grupo apenas entre contas operacionais", async ({ page, browser }) => {
   test.setTimeout(90_000)
   const contas = await criarOperadores()

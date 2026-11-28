@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useTransition, type FormEvent } from "react"
+import { useRef, useState, useTransition, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { Label } from "@/components/ui/label"
 import { salvarConvite } from "./acoes"
 
@@ -17,9 +18,12 @@ export default function LinkDoGrupo({ convite }: { convite: string | null }) {
   const [aviso, setAviso] = useState("")
   const [invalido, setInvalido] = useState(false)
   const [salvando, iniciar] = useTransition()
+  const emAndamento = useRef(false)
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (emAndamento.current) return
+    emAndamento.current = true
     setAviso("")
     setInvalido(false)
     iniciar(async () => {
@@ -34,6 +38,8 @@ export default function LinkDoGrupo({ convite }: { convite: string | null }) {
         }
       } catch {
         setAviso(avisos.indisponivel)
+      } finally {
+        emAndamento.current = false
       }
     })
   }
@@ -51,9 +57,11 @@ export default function LinkDoGrupo({ convite }: { convite: string | null }) {
               setInvalido(false)
             }} readOnly={salvando}
             aria-invalid={invalido} aria-describedby="aviso-convite" />
-          <Button type="submit" disabled={salvando}>Salvar link</Button>
+          <Button type="submit" disabled={salvando}>
+            {salvando ? <>Salvando link… <IndicadorEspera /></> : "Salvar link"}
+          </Button>
         </div>
-        <p id="aviso-convite" role="status">{aviso}</p>
+        <p id="aviso-convite" role="status">{salvando ? <span className="sr-only">Salvando link…</span> : aviso}</p>
       </form>
     </details>
   )

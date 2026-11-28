@@ -2,7 +2,7 @@ import { LogOut, LockKeyhole } from "lucide-react"
 import { redirect } from "next/navigation"
 import { Cabecalho } from "@/components/cabecalho"
 import { NavegacaoEquipe } from "@/components/navegacao-equipe"
-import { Button } from "@/components/ui/button"
+import { BotaoSubmitPendente } from "@/components/botao-submit-pendente"
 import { obterAcesso } from "../../lib/acesso"
 import { situacoesFila } from "../../lib/fila"
 import { sair } from "../entrar/actions"
@@ -20,7 +20,7 @@ export default async function Fila({ searchParams }: { searchParams: Promise<{ p
   if (acesso.tipo === "definir_senha") redirect("/entrar/definir-senha")
   return <>
     <Cabecalho>
-      <form action={sair}><Button variant="ghost" className="header-action" type="submit"><LogOut aria-hidden="true" /> Sair</Button></form>
+      <form action={sair}><BotaoSubmitPendente variant="ghost" className="header-action" rotulo={<><LogOut aria-hidden="true" /> Sair</>} durante="Saindo…" /></form>
     </Cabecalho>
     <main className="painel">
       {acesso.tipo === "sem_vinculo"

@@ -12,8 +12,28 @@ test("da divulgação ao pedido e aos resultados, com acesso por perfil", async 
   const visitante = await browser.newPage()
   const consulta = await browser.newPage()
   try {
-    await fazerLogin(page, contas.primeira)
-    await page.getByRole("link", { name: "Divulgações", exact: true }).click()
+    const resposta = Promise.withResolvers<void>()
+    const navegacao = Promise.withResolvers<void>()
+    await page.route(url => url.pathname === "/fila/divulgacoes", async route => {
+      const pedido = route.request()
+      const cabecalhos = pedido.headers()
+      if (pedido.method() === "GET" && cabecalhos.rsc === "1"
+        && !cabecalhos["next-router-prefetch"] && !cabecalhos["next-router-segment-prefetch"]) {
+        navegacao.resolve()
+        await resposta.promise
+      }
+      await route.continue()
+    })
+    const divulgacoes = page.getByRole("link", { name: "Divulgações", exact: true })
+    try {
+      await fazerLogin(page, contas.primeira)
+      await divulgacoes.click()
+      await navegacao.promise
+      await expect(page.getByRole("link", { name: /^Divulgações/ }).locator(".indicador-espera")).toBeVisible()
+      await expect(page.getByRole("link", { name: "Fila de entrada", exact: true }).locator(".indicador-espera")).toBeHidden()
+    } finally {
+      resposta.resolve()
+    }
     await page.getByRole("link", { name: "Nova divulgação" }).click()
     await page.getByLabel("Nome do evento").fill(nomeEvento)
     await page.getByRole("button", { name: "Período da divulgação" }).click()
