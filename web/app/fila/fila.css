@@ -20,6 +20,10 @@
 .lista-colunas { background: var(--lavanda); color: var(--cinza); font-size: 12px; font-weight: 650; padding-block: 11px; }
 .pedidos li { align-items: start; padding-block: 17px; border-bottom: 1px solid var(--linha); }
 .pedidos li:last-child { border: 0; }
+.esqueleto-nome { width: min(100%, 10rem); height: 19px; }
+.esqueleto-detalhe { width: min(100%, 6rem); height: 14px; }
+.esqueleto-situacao { width: 6rem; height: 26px; border-radius: 100px; }
+.esqueleto-historico { width: 5rem; }
 .pessoa, .origem { display: grid; gap: 3px; }
 .pessoa strong { font: 700 19px/1.2 var(--titulo); letter-spacing: -.03em; }
 .pessoa span, .origem time, .motivacao { font-size: 14px; color: var(--cinza); }

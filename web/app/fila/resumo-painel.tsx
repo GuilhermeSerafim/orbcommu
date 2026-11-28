@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ChartContainer } from "@/components/ui/chart"
 import CountUp from "@/components/ui/count-up"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { FiltroFila } from "@/lib/fila"
 import type { ResumoFila } from "@/lib/painel-fila"
 import estilos from "./resumo-painel.module.css"
@@ -42,6 +43,12 @@ function PercentualEntrada({ valor, reduzirMovimento }: { valor: number; reduzir
     return () => transicao.stop()
   }, [valor, reduzirMovimento, exibido])
   return reduzirMovimento ? <>{valor}%</> : <motion.span>{texto}</motion.span>
+}
+
+function EsqueletoGrafico() {
+  return <div className={`${estilos.barras} ${estilos.esqueletoGrafico}`} aria-hidden="true">
+    {Array.from({ length: 4 }, (_, indice) => <Skeleton key={indice} />)}
+  </div>
 }
 
 export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
@@ -93,7 +100,10 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
     { nome: "Entradas confirmadas", valor: funil.entradasConfirmadas, fill: "#5543b6" },
   ] : []
   if (erro) return <div className={estilos.falha} role="status">Não foi possível carregar os indicadores.
-    <Button variant="outline" onClick={() => reconsultar(n => n + 1)}>Tentar carregar indicadores</Button></div>
+    <Button variant="outline" onClick={() => {
+      definirErro(false)
+      reconsultar(n => n + 1)
+    }}>Tentar carregar indicadores</Button></div>
 
   return <div className={estilos.painel}>
     <section aria-labelledby="titulo-pendencias">
@@ -112,7 +122,9 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
                 {destaque === chave && <motion.span aria-hidden="true" className={estilos.realce}
                   layoutId={menosMovimento ? undefined : "realce-cartao"} transition={{ duration: menosMovimento ? 0 : .18 }} />}
                 <span className={estilos.cabecalhoCartao}><Icone size={17} aria-hidden="true" />{titulo}<ArrowUpRight size={16} aria-hidden="true" /></span>
-                <strong aria-hidden="true" className={estilos.contador}>{valor == null ? "—" : <CountUp to={valor} startWhen reducedMotion={Boolean(menosMovimento)} />}</strong>
+                <strong aria-hidden="true" className={estilos.contador} data-esqueleto-indicador={valor == null ? "" : undefined}>
+                  {valor == null ? <Skeleton className={estilos.esqueletoContador} /> : <CountUp to={valor} startWhen reducedMotion={Boolean(menosMovimento)} />}
+                </strong>
                 <span className={estilos.legenda}>{legenda}</span>
               </button>
             </Card>
@@ -121,12 +133,12 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
       </LayoutGroup>
     </section>
     <Card className={estilos.resultado}>
-      <section className={estilos.leitura} aria-labelledby="titulo-conversao" aria-busy={atualizandoPeriodo}>
+      <section className={estilos.leitura} aria-labelledby="titulo-conversao" aria-busy={!resumo || atualizandoPeriodo}>
         <h2 id="titulo-conversao">Quantos pedidos viraram entrada?</h2>
         <strong className={estilos.percentual} aria-hidden="true">
-          {percentual == null ? "—" : <PercentualEntrada valor={percentual} reduzirMovimento={Boolean(menosMovimento)} />}
+          {!funil ? <Skeleton className={estilos.esqueletoPercentual} /> : percentual == null ? "—" : <PercentualEntrada valor={percentual} reduzirMovimento={Boolean(menosMovimento)} />}
         </strong>
-        <p aria-live="polite" aria-atomic="true">{!funil ? "Carregando resultados…" : !funil.recebidos ? "Nenhum pedido recebido no período." :
+        <p aria-live="polite" aria-atomic="true">{!funil ? <Skeleton className={estilos.esqueletoConversao} /> : !funil.recebidos ? "Nenhum pedido recebido no período." :
           <><b>{funil.entradasConfirmadas} de {funil.recebidos}</b> {funil.recebidos === 1 ? "pedido com entrada confirmada." : "pedidos com entrada confirmada."}
             <span className="sr-only"> {percentual}% em {resumo?.dias} dias.</span></>}</p>
       </section>
@@ -143,7 +155,10 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
               aria-pressed={dias === n} data-pendente={dias === n && atualizandoPeriodo} onClick={() => definirDias(n)}>{n} dias</Button>)}
           </div>
         </div>
-        <div className={estilos.visualizacoes} aria-busy={atualizandoPeriodo}>
+        <p className={estilos.periodoExibido} role="status">
+          {!resumo ? "Carregando indicadores…" : atualizandoPeriodo ? `Exibindo ${resumo.dias} dias enquanto atualiza…` : null}
+        </p>
+        <div className={estilos.visualizacoes} aria-busy={!resumo || atualizandoPeriodo}>
         <Tabs.Content value="etapas" forceMount inert={aba !== "etapas"} aria-hidden={aba !== "etapas"} className={estilos.visualizacao}>
         {funil ? <>
           <div aria-hidden="true"><ChartContainer config={config} className={estilos.barras}>
@@ -157,10 +172,10 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
             </BarChart>
           </ChartContainer></div>
           <dl className="sr-only">{etapas.map(etapa => <div key={etapa.nome}><dt>{etapa.nome}</dt><dd>{etapa.valor}</dd></div>)}</dl>
-        </> : <div className={estilos.barras} />}
+        </> : <EsqueletoGrafico />}
         </Tabs.Content>
         <Tabs.Content value="origens" forceMount inert={aba !== "origens"} aria-hidden={aba !== "origens"} className={estilos.visualizacao}>
-          {!funil ? <div className={estilos.barras} /> : !resumo?.divulgacoes.length ?
+          {!funil ? <EsqueletoGrafico /> : !resumo?.divulgacoes.length ?
             <p className={estilos.vazio}>As origens aparecem com o primeiro pedido do período.</p> : <>
             <p className={estilos.tituloOrigens}>Entradas confirmadas por origem</p>
             <div className={estilos.origens}>
