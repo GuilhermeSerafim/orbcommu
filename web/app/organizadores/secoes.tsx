@@ -19,16 +19,14 @@ const etapas = [
 ]
 
 const perguntas = [
-  ["Serve para um workshop de 20 vagas?", "Sim. Sua equipe recebe as inscrições, acompanha quem já entrou e chama a próxima pessoa quando alguém desiste."],
-  ["Como acesso o Free?", "Selecione “Acessar o Free” e entre com o e-mail e a senha da sua conta de equipe."],
-  ["Quem decide quem recebe o convite?", "Sua equipe aprova quem pode entrar. No Free, vocês enviam o convite. No Pro, a fila chama o próximo aprovado automaticamente. No Premium, o Orb segue essas mesmas regras para combinar horários e resolver trocas. Se o pedido exigir uma exceção, ele chama sua equipe."],
-  ["O que posso pedir ao Orb pelo WhatsApp?", "Por exemplo, “Orb, crie o workshop de sábado, das 14h às 16h, com 20 vagas, e me envie o QR Code”. O Orb cria o evento no OrbCommu, registra o horário no Google Calendar da equipe, se conectado, e devolve o código de inscrição na conversa. O Premium inclui as automações do Pro. Durante o evento, você também pode pedir ao Orb que chame os próximos aprovados e avise quem respondeu."],
-  ["O Orb pode criar grupos e adicionar pessoas?", "A integração de grupos da Meta exige uma conta comercial oficial (OBA) e permite criar grupos de até 8 participantes. Nesses grupos, o Orb envia o link de convite. A pessoa escolhe entrar e, quando houver pedido de entrada, o Orb pode aprová-lo conforme as regras da equipe. Para um grupo maior já existente, o Orb pode enviar aos aprovados o link fornecido pela organização."],
-  ["E se o grupo já estiver lotado?", "O pedido aprovado continua na fila. Quando houver espaço, a equipe pode convidar a próxima pessoa e conferir a entrada."],
-  ["Como sei qual divulgação trouxe cliques?", "Cada canal pode ter um link identificado ou um QR. Quando alguém abre esse link, o clique fica associado à divulgação de origem."],
-  ["Como funciona a mensalidade?", "O Free é gratuito. Os planos pagos têm mensalidade fixa por organização. Você pode entrar na lista de espera sem iniciar uma assinatura."],
-  ["O preço muda com o número de inscritos?", "O valor mensal do plano é o mesmo, independentemente de quantas pessoas se inscrevam nas suas turmas ou eventos."],
-  ["Como entro na fila do Pro ou do Premium?", "Escolha o plano e deixe um e-mail ou WhatsApp. A confirmação aparece na tela assim que seu contato entra na lista de espera daquele plano."],
+  ["Como organizo as inscrições de uma turma com 20 vagas?", "Compartilhe o link ou o QR Code de inscrição. Os pedidos aparecem no painel em ordem de chegada. Sua equipe escolhe quem convidar para as 20 vagas. Se alguém desistir, a fila mostra quem ainda espera."],
+  ["Como acesso o plano Free?", "Clique em “Acessar o Free” e entre com o e-mail e a senha da sua conta de equipe. O painel abre na fila de pedidos."],
+  ["Como sei quem já entrou no grupo?", "Depois de enviar o convite, confira no WhatsApp se a pessoa entrou. Abra o pedido no painel e clique em “Confirmar entrada”. Assim sua equipe distingue quem recebeu o convite de quem já está no grupo."],
+  ["Como descubro qual divulgação trouxe mais inscrições?", "Use um link de divulgação para cada canal. No painel, cada divulgação mostra quantas vezes o formulário foi aberto, quantas pessoas pediram para entrar e quantas tiveram a entrada confirmada. O QR Code e o link da mesma divulgação contam juntos."],
+  ["Qual é a diferença entre Free, Pro e Premium?", "No Free, sua equipe analisa os pedidos e envia cada convite. O Pro automatiza os convites e lembretes conforme as regras da equipe. O Premium inclui o Pro e acrescenta o Orb, que recebe comandos pelo WhatsApp. A mensalidade dos planos pagos é por organização."],
+  ["O que posso pedir ao Orb pelo WhatsApp?", "No Premium, você pode pedir “Orb, crie o workshop de sábado com 20 vagas e me mande o QR Code de inscrição”. Se a equipe conectar o Google Calendar, o Orb também pode atualizar o horário na agenda. Durante as inscrições, você pode pedir que ele chame os próximos aprovados."],
+  ["Posso usar um grupo de WhatsApp que já existe?", "Sim. Sua equipe pode usar o link de convite do grupo atual. A pessoa recebe o link e escolhe entrar. No Premium, o Orb também pode criar grupos de até 8 participantes e aprovar pedidos de entrada quando a equipe usa uma conta comercial oficial elegível na plataforma do WhatsApp."],
+  ["Como solicito acesso ao Pro ou ao Premium?", "Escolha o plano em “Compare os planos” e deixe seu e-mail ou WhatsApp. A confirmação aparece na tela. Entrar na lista de espera é gratuito e não inicia uma assinatura."],
 ] as const
 
 export function ComoFunciona() {

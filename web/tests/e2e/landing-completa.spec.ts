@@ -80,18 +80,16 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
 
   const faq = page.locator("#duvidas")
   const perguntaSobreOrb = "O que posso pedir ao Orb pelo WhatsApp?"
-  const perguntaSobreGrupos = "O Orb pode criar grupos e adicionar pessoas?"
+  const perguntaSobreGrupos = "Posso usar um grupo de WhatsApp que já existe?"
   const perguntas = [
-    "Serve para um workshop de 20 vagas?",
-    "Como acesso o Free?",
-    "Quem decide quem recebe o convite?",
+    "Como organizo as inscrições de uma turma com 20 vagas?",
+    "Como acesso o plano Free?",
+    "Como sei quem já entrou no grupo?",
+    "Como descubro qual divulgação trouxe mais inscrições?",
+    "Qual é a diferença entre Free, Pro e Premium?",
     perguntaSobreOrb,
     perguntaSobreGrupos,
-    "E se o grupo já estiver lotado?",
-    "Como sei qual divulgação trouxe cliques?",
-    "Como funciona a mensalidade?",
-    "O preço muda com o número de inscritos?",
-    "Como entro na fila do Pro ou do Premium?",
+    "Como solicito acesso ao Pro ou ao Premium?",
   ]
   await expect(faq.getByRole("button")).toHaveCount(perguntas.length)
   await expect(faq.getByRole("region")).toHaveCount(0)
