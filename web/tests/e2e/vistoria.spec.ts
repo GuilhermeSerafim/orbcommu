@@ -189,8 +189,29 @@ test("compartilha o link do grupo apenas entre contas operacionais", async ({ pa
       await expect(campo).toHaveValue(convite)
 
       await campo.fill("https://example.test/formulario")
-      await page.getByRole("button", { name: "Salvar link" }).click()
+      const resposta = Promise.withResolvers<void>()
+      let posts = 0
+      await page.route("**/fila", async route => {
+        const pedido = route.request()
+        if (pedido.method() === "POST" && pedido.headers()["next-action"]) {
+          posts++
+          await resposta.promise
+        }
+        await route.continue()
+      })
+      try {
+        await page.getByRole("button", { name: "Salvar link" }).press("Enter")
+        const salvando = page.getByRole("button", { name: "Salvando link…" })
+        await expect(salvando).toBeFocused()
+        await expect(salvando).toHaveAttribute("aria-disabled", "true")
+        await page.keyboard.press("Enter")
+        await expect.poll(() => posts).toBe(1)
+      } finally {
+        resposta.resolve()
+      }
       await expect(page.getByText("Informe um link de convite do grupo do WhatsApp.")).toBeVisible()
+      await expect(page.getByRole("button", { name: "Salvar link" })).toBeFocused()
+      expect(posts).toBe(1)
 
       await fazerLogin(segunda, contas.segunda)
       await segunda.getByText("Link do grupo", { exact: true }).click()

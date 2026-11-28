@@ -57,7 +57,7 @@ export default function LinkDoGrupo({ convite }: { convite: string | null }) {
               setInvalido(false)
             }} readOnly={salvando}
             aria-invalid={invalido} aria-describedby="aviso-convite" />
-          <Button type="submit" disabled={salvando}>
+          <Button type="submit" aria-disabled={salvando} className="aria-disabled:cursor-wait aria-disabled:opacity-50">
             {salvando ? <>Salvando link… <IndicadorEspera /></> : "Salvar link"}
           </Button>
         </div>
