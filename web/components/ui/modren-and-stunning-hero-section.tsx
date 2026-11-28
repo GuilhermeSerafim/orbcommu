@@ -2,6 +2,7 @@
 
 import { useRef, type CSSProperties, type ReactNode } from "react"
 import { CabecalhoLanding } from "@/app/organizadores/cabecalho"
+import { Button } from "@/components/ui/button"
 import { Painel } from "@/app/organizadores/painel"
 import { useMovimento } from "@/app/organizadores/use-movimento"
 import estilos from "@/app/organizadores/landing.module.css"
@@ -36,7 +37,7 @@ const personagens = Array.from({ length: 42 }, (_, indice) => {
   }
 })
 
-export function Abertura({ chamada, navegacao }: { chamada: ReactNode; navegacao: ReactNode }) {
+export function Abertura({ navegacao }: { navegacao: ReactNode }) {
   const abertura = useRef<HTMLDivElement>(null)
   const automatico = useMovimento(abertura)
 
@@ -48,10 +49,11 @@ export function Abertura({ chamada, navegacao }: { chamada: ReactNode; navegacao
           <h1 id="organizadores-titulo">Organize inscrições e filas de espera para turmas e eventos<span>.</span></h1>
           <p className={estilos.textoHero}>Seu workshop tem 20 vagas. Alguém desistiu. Quem você chama? Com o OrbCommu, sua equipe consulta a fila e envia o próximo convite pelo WhatsApp.</p>
           <div className={estilos.acoesHero}>
-            {chamada}
-            <a href="#como-funciona">Ver como funciona</a>
+            <Button asChild className={estilos.botaoPlano}>
+              <a href="#como-funciona">Ver como funciona <span aria-hidden="true">→</span></a>
+            </Button>
+            <a href="#planos">Ver planos</a>
           </div>
-          <p className={estilos.nota}>Entre com sua conta de equipe ou solicite acesso para sua organização.</p>
         </div>
         <Painel automatico={automatico} />
       </section>

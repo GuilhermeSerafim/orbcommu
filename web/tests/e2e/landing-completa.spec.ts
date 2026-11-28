@@ -27,14 +27,17 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   expect(await destinos.evaluateAll(elementos => elementos.map(elemento => elemento.id))).toEqual(percurso)
   const chamadaFinal = page.locator('section[aria-labelledby="titulo-chamada-final"]')
   const abertura = page.getByRole("region", { name: /Organize inscrições e filas de espera/ })
-  for (const regiao of [abertura, chamadaFinal]) {
-    const acesso = regiao.getByRole("link", acessoFree)
-    await expect(acesso).toBeVisible()
-    await expect(acesso).toHaveAttribute("href", "/entrar")
-  }
+  const chamadas = abertura.getByRole("link")
+  await expect(chamadas).toHaveCount(2)
+  await expect(chamadas.first()).toHaveAccessibleName("Ver como funciona")
+  await expect(chamadas.last()).toHaveAccessibleName("Ver planos")
+  await expect(chamadas.last()).toHaveAttribute("href", "#planos")
+  await expect(cabecalho.getByRole("link", { name: "Entrar", exact: true })).toHaveAttribute("href", "/entrar")
+  await expect(page.getByRole("link", acessoFree)).toHaveCount(1)
+  await expect(chamadaFinal.getByRole("link")).toHaveCount(1)
   await expect(chamadaFinal.getByRole("link", { name: "Comparar planos", exact: true })).toHaveAttribute("href", "#planos")
 
-  const entender = page.locator("#inicio").getByRole("link", { name: "Ver como funciona", exact: true })
+  const entender = abertura.getByRole("link", { name: "Ver como funciona", exact: true })
   await expect(entender).toHaveAttribute("href", "#como-funciona")
   await entender.click()
   expect(new URL(page.url()).hash).toBe("#como-funciona")

@@ -87,12 +87,6 @@
   line-height: 1.5;
 }
 
-.nota {
-  margin-top: 12px;
-  color: #c3bed5;
-  font-size: 13px;
-}
-
 .painel {
   min-width: 0;
   padding: 22px;
@@ -839,13 +833,6 @@
   color: #d2cfe0;
 }
 
-.acoesFinais {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-
 .chamadaFinal .botaoPlano {
   background: #bdb4ff;
   color: #201b40;
@@ -888,7 +875,7 @@
   outline-offset: 3px;
 }
 
-.cabecalho nav a, .acoesHero a:not(.botaoPlano), .acoesFinais a:not(.botaoPlano) {
+.cabecalho nav a, .acoesHero a:not(.botaoPlano) {
   text-decoration: none;
   background-image:
     linear-gradient(90deg, #ad96ff, #e4ddff),
@@ -899,30 +886,29 @@
   transition: background-size 200ms ease-out, color 160ms ease-out;
 }
 
-.acoesHero a:not(.botaoPlano), .acoesFinais a:not(.botaoPlano) {
+.acoesHero a:not(.botaoPlano) {
   --linha-link: #aca6ca;
 }
 
-.cabecalho nav a:is(:hover, :focus-visible), .acoesHero a:not(.botaoPlano):is(:hover, :focus-visible),
-.acoesFinais a:not(.botaoPlano):is(:hover, :focus-visible) {
+.cabecalho nav a:is(:hover, :focus-visible), .acoesHero a:not(.botaoPlano):is(:hover, :focus-visible) {
   background-size: 100% 2px, 100% 1px;
   color: #fff;
 }
 
 .cabecalho a:focus-visible, .acoesHero a:focus-visible,
-.acoesFinais a:focus-visible, .rodape a:focus-visible {
+.chamadaFinal a:focus-visible, .rodape a:focus-visible {
   outline: 2px solid #d4c9ff;
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cabecalho nav a, .acoesHero a, .acoesFinais a {
+  .cabecalho nav a, .acoesHero a, .chamadaFinal a {
     transition: none;
   }
 }
 
 @media (forced-colors: active) {
-  .acoesHero a, .acoesFinais a,
+  .acoesHero a, .chamadaFinal a,
   .cabecalho nav a:is(:hover, :focus-visible) {
     text-decoration: underline;
   }
