@@ -134,7 +134,7 @@ test("mantém o foco ao carregar os indicadores novamente", async ({ page }) => 
     tentativa = 1
     await botao.press("Enter")
     await expect(painel).toBeFocused()
-    await expect(carregando).toBeVisible()
+    await expect(carregando).toHaveClass("sr-only")
     falha.resolve()
     await expect(botao).toBeVisible()
     await expect(painel).toBeFocused()
@@ -144,7 +144,7 @@ test("mantém o foco ao carregar os indicadores novamente", async ({ page }) => 
     tentativa = 2
     await botao.press("Enter")
     await expect(painel).toBeFocused()
-    await expect(carregando).toBeVisible()
+    await expect(carregando).toHaveClass("sr-only")
     sucesso.resolve()
     await expect(carregando).toHaveCount(0)
     await expect(painel.getByRole("button", { name: /^Para analisar, \d+/ })).toBeVisible()

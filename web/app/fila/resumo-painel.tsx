@@ -94,7 +94,7 @@ function BarraOrigem({ fracao, reduzirMovimento }: { fracao: number; reduzirMovi
 }
 
 function AbasResultados({ periodos, etapas, children, carregando, status }: {
-  periodos: ReactNode; etapas: ReactNode; children: ReactNode; carregando: boolean; status: string
+  periodos: ReactNode; etapas: ReactNode; children: ReactNode; carregando: boolean; status: ReactNode
 }) {
   const [aba, definirAba] = useState("etapas")
   return <Tabs.Root value={aba} onValueChange={definirAba} data-aba={aba} className={estilos.resultadosAbas}>
@@ -227,7 +227,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
       <section className={estilos.grafico} aria-labelledby="titulo-etapas">
         <h3 id="titulo-etapas" className="sr-only">Resultados dos pedidos</h3>
         <AbasResultados carregando={!resumo || atualizandoPeriodo}
-          status={!resumo ? "Carregando indicadores…" : atualizandoPeriodo ? `Exibindo ${resumo.dias} dias enquanto atualiza…` : ""}
+          status={!resumo ? <span className="sr-only">Carregando indicadores…</span> : atualizandoPeriodo ? `Exibindo ${resumo.dias} dias enquanto atualiza…` : ""}
           periodos={
           <div className={estilos.periodos} role="group" aria-label="Período de recebimento">
             {([7, 30] as const).map(n => <Button type="button" size="sm" variant="ghost" key={n}
@@ -248,7 +248,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
                   <span>{origem.nome}</span>
                   <span><b><NumeroAnimado valor={origem.entradasConfirmadas} reduzirMovimento={Boolean(menosMovimento)} /></b> de{" "}
                     <NumeroAnimado valor={origem.pedidos} reduzirMovimento={Boolean(menosMovimento)} /> {origem.pedidos === 1 ? "pedido" : "pedidos"}</span>
-                  <BarraOrigem fracao={origem.entradasConfirmadas / Math.max(1, resumo.escala?.entradasPorOrigem ?? resumo.divulgacoes[0].entradasConfirmadas)}
+                  <BarraOrigem fracao={origem.entradasConfirmadas / Math.max(1, origem.pedidos)}
                     reduzirMovimento={Boolean(menosMovimento)} />
                 </motion.div>)}
               </AnimatePresence>

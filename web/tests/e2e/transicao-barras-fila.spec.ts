@@ -33,15 +33,16 @@ for (const preferencia of ["no-preference", "reduce"] as const) {
         const mes = new URL(rota.request().url()).searchParams.get("dias") === "30"
         await rota.fulfill({ json: {
           dias: mes ? 30 : 7, atualizarEmMs: null,
-          escala: { pedidos: 50, entradasPorOrigem: 16 },
+          escala: { pedidos: 50, entradasPorOrigem: 3 },
           atuais: { paraAnalisar: 2, aguardandoVaga: 1, chamadaIniciada: 1, aConferir: 1, esperaMaisAntigaMs: 60000 },
-          funil: mes ? { recebidos: 50, aprovados: 42, convitesEnviados: 32, entradasConfirmadas: 24 }
-            : { recebidos: 20, aprovados: 12, convitesEnviados: 8, entradasConfirmadas: 4 },
+          funil: mes ? { recebidos: 50, aprovados: 42, convitesEnviados: 32, entradasConfirmadas: 5 }
+            : { recebidos: 20, aprovados: 12, convitesEnviados: 8, entradasConfirmadas: 3 },
           divulgacoes: mes ? [
-            { nome: "QR do encontro", pedidos: 30, entradasConfirmadas: 16 },
-            { nome: "Bio do evento", pedidos: 20, entradasConfirmadas: 8 },
+            { nome: "QR do encontro", pedidos: 5, entradasConfirmadas: 3 },
+            { nome: "Bio do evento", pedidos: 20, entradasConfirmadas: 2 },
+            { nome: "Link geral", pedidos: 25, entradasConfirmadas: 0 },
           ] : [
-            { nome: "Bio do evento", pedidos: 12, entradasConfirmadas: 3 },
+            { nome: "Bio do evento", pedidos: 12, entradasConfirmadas: 2 },
             { nome: "QR do encontro", pedidos: 8, entradasConfirmadas: 1 },
           ],
         } })
@@ -49,7 +50,7 @@ for (const preferencia of ["no-preference", "reduce"] as const) {
       await fazerLogin(page, contas.leitora)
       const grafico = page.getByRole("region", { name: "Resultados dos pedidos" })
       const painel = grafico.getByRole("tabpanel")
-      await expect(painel.locator("dd")).toHaveText(["20", "12", "8", "4"])
+      await expect(painel.locator("dd")).toHaveText(["20", "12", "8", "3"])
       await expect(painel.locator("svg text").filter({ hasText: /^20$/ })).toBeVisible()
 
       for (const aba of ["etapas", "origens"] as const) {
@@ -76,9 +77,9 @@ for (const preferencia of ["no-preference", "reduce"] as const) {
         const amostragem = await observar(painel, aba)
         await grafico.getByRole("button", { name: aba === "etapas" ? "30 dias" : "7 dias" }).press("Enter")
         const leitura = page.getByRole("region", { name: "Quantos pedidos viraram entrada?" })
-        await expect(leitura).toContainText(aba === "etapas" ? "24 de 50" : "4 de 20")
-        const inicio = aba === "etapas" ? 4 / 50 : 1
-        const fim = aba === "etapas" ? 24 / 50 : 1 / 16
+        await expect(leitura).toContainText(aba === "etapas" ? "5 de 50" : "3 de 20")
+        const inicio = aba === "etapas" ? 3 / 50 : 3 / 5
+        const fim = aba === "etapas" ? 5 / 50 : 1 / 8
         const medirMaximo = () => aba === "etapas"
           ? painel.locator('[data-etapa="Recebidos"] rect').evaluate(barra => barra.getBoundingClientRect().width) : 1
         await expect.poll(async () => {
