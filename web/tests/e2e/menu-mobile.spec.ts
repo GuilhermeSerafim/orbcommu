@@ -14,7 +14,7 @@ for (const largura of [390, 900]) {
     await expect(botao).toHaveAttribute("aria-controls", /^\S+$/)
     await expect(secoes).toBeHidden()
     const abertura = page.getByRole("region", { name: /Organize inscrições e filas de espera/ })
-    await expect(abertura.getByRole("link", acesso)).toHaveAttribute("href", "/fila")
+    await expect(abertura.getByRole("link", acesso)).toHaveAttribute("href", "/entrar")
 
     await botao.press("Enter")
     await expect(botao).toHaveAttribute("aria-expanded", "true")

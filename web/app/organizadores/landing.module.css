@@ -284,7 +284,6 @@
 }
 
 .botaoPlano:focus-visible,
-.pedirAtivacao:focus-visible,
 .dialogo :focus-visible {
   outline: 3px solid #7964e7;
   outline-offset: 3px;
@@ -292,14 +291,6 @@
 
 .abertura .botaoPlano:focus-visible {
   outline-color: #c3b4ff;
-}
-
-.pedirAtivacao {
-  min-height: 44px;
-  padding-inline: 0;
-  color: var(--violeta);
-  text-decoration: underline;
-  text-underline-offset: .18em;
 }
 
 .dialogo {

@@ -10,7 +10,7 @@ import type { Inscricao } from "@/lib/demonstracao"
 import estilos from "./landing.module.css"
 
 const rotuloPendente = "Enviando…"
-const interesses = { Free: "free", Pro: "pro", Premium: "premium" } as const
+const interesses = { Pro: "pro", Premium: "premium" } as const
 type Plano = keyof typeof interesses
 type Sessao = { disparador: HTMLButtonElement; id: number; plano: Plano }
 
@@ -65,16 +65,14 @@ export function InscricaoProvider({ children }: { children: ReactNode }) {
       <dialog ref={dialogo} className={estilos.dialogo} aria-labelledby="inscricao-titulo" onClose={aoFechar}>
         <header className={estilos.cabecalhoDialogo}>
           <h2 id="inscricao-titulo">
-            {confirmado ? "Solicitação recebida" : abertura?.plano === "Free" ? "Solicitar acesso ao Free" : abertura && `Fila de acesso ao ${abertura.plano}`}
+            {confirmado ? "Solicitação recebida" : abertura && `Fila de acesso ao ${abertura.plano}`}
           </h2>
           <Button type="button" variant="ghost" size="icon" className={estilos.fechar} aria-label="Fechar" onClick={fechar}>
             ×
           </Button>
         </header>
         <div role="status">
-          {confirmado && abertura && <p className={estilos.textoDialogo}>{abertura.plano === "Free"
-            ? "Pedido de acesso ao Free recebido."
-            : `Você está na fila do ${abertura.plano}.`}</p>}
+          {confirmado && abertura && <p className={estilos.textoDialogo}>Você está na fila do {abertura.plano}.</p>}
         </div>
         {confirmado ? (
           <Button ref={voltar} type="button" className={estilos.acaoDialogo} onClick={fechar}>
@@ -97,14 +95,12 @@ export function BotaoSolicitarAcesso({ plano }: { plano: Plano }) {
   return (
     <Button
       type="button"
-      variant={plano === "Free" ? "link" : "default"}
-      className={plano === "Free" ? estilos.pedirAtivacao : estilos.botaoPlano}
+      className={estilos.botaoPlano}
       aria-haspopup="dialog"
       disabled={!abrir}
       onClick={evento => abrir?.(plano, evento.currentTarget)}
     >
-      {plano === "Free" ? "Solicitar acesso ao Free" : `Entrar na fila do ${plano}`}
-      {plano !== "Free" && <span aria-hidden="true">→</span>}
+      Entrar na fila do {plano} <span aria-hidden="true">→</span>
     </Button>
   )
 }
@@ -162,9 +158,7 @@ function Formulario({ plano, aoConfirmar }: { plano: Plano; aoConfirmar: () => v
 
   return (
     <>
-      <p className={estilos.textoDialogo}>{plano === "Free"
-        ? "Informe um contato para solicitar a ativação do Free na sua organização."
-        : `Deixe seu e-mail ou WhatsApp para entrar na lista de espera do ${plano}. A inscrição é gratuita.`}</p>
+      <p className={estilos.textoDialogo}>Deixe seu e-mail ou WhatsApp para entrar na lista de espera do {plano}. A inscrição é gratuita.</p>
       <form onSubmit={enviar} noValidate>
         <fieldset className={estilos.canais} disabled={pendente}>
           <legend>Como prefere ser contatado?</legend>
@@ -203,7 +197,7 @@ function Formulario({ plano, aoConfirmar }: { plano: Plano; aoConfirmar: () => v
           </p>
         )}
         <Button type="submit" className={estilos.acaoDialogo} disabled={pendente} aria-busy={pendente || undefined}>
-          {pendente ? <>{rotuloPendente} <IndicadorEspera /></> : plano === "Free" ? "Solicitar acesso" : "Entrar na fila"}
+          {pendente ? <>{rotuloPendente} <IndicadorEspera /></> : "Entrar na fila"}
         </Button>
         <span className="sr-only" role="status">{pendente ? rotuloPendente : ""}</span>
       </form>

@@ -20,7 +20,7 @@ const etapas = [
 
 const perguntas = [
   ["Serve para um workshop de 20 vagas?", "Sim. Sua equipe recebe as inscrições, acompanha quem já entrou e chama a próxima pessoa quando alguém desiste."],
-  ["Como acesso o Free?", "Selecione “Acessar o Free” e entre com sua conta de equipe. Se a sua organização ainda não tem acesso, solicite a ativação na tela de entrada."],
+  ["Como acesso o Free?", "Selecione “Acessar o Free” e entre com o e-mail e a senha da sua conta de equipe."],
   ["Quem decide quem recebe o convite?", "Sua equipe aprova quem pode entrar. No Free, vocês enviam o convite. No Pro, a fila chama o próximo aprovado automaticamente. No Premium, o Orb segue essas mesmas regras para combinar horários e resolver trocas. Se o pedido exigir uma exceção, ele chama sua equipe."],
   ["O que posso pedir ao Orb pelo WhatsApp?", "Por exemplo, “Orb, crie o workshop de sábado, das 14h às 16h, com 20 vagas, e me envie o QR Code”. O Orb cria o evento no OrbCommu, registra o horário no Google Calendar da equipe, se conectado, e devolve o código de inscrição na conversa. O Premium inclui as automações do Pro. Durante o evento, você também pode pedir ao Orb que chame os próximos aprovados e avise quem respondeu."],
   ["O Orb pode criar grupos e adicionar pessoas?", "A integração de grupos da Meta exige uma conta comercial oficial (OBA) e permite criar grupos de até 8 participantes. Nesses grupos, o Orb envia o link de convite. A pessoa escolhe entrar e, quando houver pedido de entrada, o Orb pode aprová-lo conforme as regras da equipe. Para um grupo maior já existente, o Orb pode enviar aos aprovados o link fornecido pela organização."],

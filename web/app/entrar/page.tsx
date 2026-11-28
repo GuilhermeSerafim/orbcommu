@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { entrar } from "./actions"
 import { metadadosDeCompartilhamento } from "@/lib/compartilhamento"
-import { BotaoSolicitarAcesso, InscricaoProvider } from "../organizadores/inscricao"
 
 export const metadata = metadadosDeCompartilhamento({
   caminho: "/entrar", titulo: "Entrar · OrbCommu",
@@ -30,10 +29,6 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         {erro && <p className="aviso-erro" role="alert">Não foi possível entrar. Confira seu e-mail e sua senha.</p>}
         <BotaoSubmitPendente className="acao-principal" rotulo={<>Entrar <ArrowRight aria-hidden="true" /></>} durante="Entrando…" />
       </form>
-      <div className="ativacao-free">
-        <p>Sua organização ainda não tem acesso?</p>
-        <InscricaoProvider><BotaoSolicitarAcesso plano="Free" /></InscricaoProvider>
-      </div>
     </main>
   </>
 }

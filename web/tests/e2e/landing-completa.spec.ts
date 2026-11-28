@@ -30,7 +30,7 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   for (const regiao of [abertura, chamadaFinal]) {
     const acesso = regiao.getByRole("link", acessoFree)
     await expect(acesso).toBeVisible()
-    await expect(acesso).toHaveAttribute("href", "/fila")
+    await expect(acesso).toHaveAttribute("href", "/entrar")
   }
   await expect(chamadaFinal.getByRole("link", { name: "Comparar planos", exact: true })).toHaveAttribute("href", "#planos")
 
@@ -57,7 +57,7 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
     const plano = planos.getByRole("article", { name: nome, exact: true })
     await expect(plano).toContainText(new RegExp(`R\\$\\s*${preco}\\s*/\\s*mês`))
     if (nome === "Free") {
-      await expect(plano.getByRole("link", acessoFree)).toHaveAttribute("href", "/fila")
+      await expect(plano.getByRole("link", acessoFree)).toHaveAttribute("href", "/entrar")
     } else {
       await expect(plano.getByRole("button", { name: `Entrar na fila do ${nome}`, exact: true })).toBeVisible()
     }

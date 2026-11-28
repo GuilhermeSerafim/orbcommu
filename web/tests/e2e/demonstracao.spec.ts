@@ -6,24 +6,17 @@ const test = base.extend<{ caso: CasoDemonstracao }>({
   caso: async ({}, usar) => usarCasoDemonstracao(usar),
 })
 
-test("o Free leva ao login e permite solicitar ativação com um único contato", async ({ page, caso }) => {
+test("Acessar o Free abre o login diretamente", async ({ page }) => {
   await page.goto("/organizadores")
   const free = page.getByRole("article", { name: "Free", exact: true })
-  await free.getByRole("link", { name: "Acessar o Free", exact: true }).click()
-  await page.waitForURL(/\/entrar$/)
-  expect(await caso.linhasPlanos()).toEqual([])
-  await page.getByRole("button", { name: "Solicitar acesso ao Free", exact: true }).click()
-  const dialogo = page.getByRole("dialog")
-  await expect(dialogo).toHaveAccessibleName("Solicitar acesso ao Free")
-  await dialogo.getByRole("textbox", { name: "E-mail" }).fill(caso.email)
-  const [requisicao] = await Promise.all([
-    page.waitForRequest(req => req.method() === "POST" && req.url().endsWith("/api/demonstracao")),
-    dialogo.getByRole("button", { name: "Solicitar acesso", exact: true }).click(),
-  ])
-  expect(requisicao.postDataJSON()).toEqual({ canal: "email", contato: caso.email, interesse: "free" })
-  await expect(dialogo.getByText("Pedido de acesso ao Free recebido.", { exact: true })).toBeVisible()
-  expect(await caso.linhasPlanos()).toMatchObject([{ canal: "email", contato: caso.email, plano: "free" }])
-  expect(await caso.linhas()).toEqual([])
+  const acesso = free.getByRole("link", { name: "Acessar o Free", exact: true })
+  await expect(acesso).toHaveAttribute("href", "/entrar")
+  await acesso.click()
+  await expect(page).toHaveURL(/\/entrar$/)
+  await expect(page.getByLabel("E-mail", { exact: true })).toBeVisible()
+  await expect(page.getByLabel("Senha", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Solicitar acesso ao Free" })).toHaveCount(0)
 })
 
 test("repetir a inscrição do Premium preserva a posição e permite pedir o Pro em separado", async ({ page, caso }) => {
@@ -101,7 +94,7 @@ test("mostra o símbolo no botão enquanto a inscrição está em envio", async 
   const dialogo = page.getByRole("dialog")
   try {
     await page.goto("/organizadores")
-    await page.getByRole("button", { name: "Entrar na fila da demonstração", exact: true }).first().click()
+    await page.getByRole("button", { name: "Entrar na fila do Pro", exact: true }).click()
     await dialogo.getByRole("textbox", { name: "E-mail" }).fill(caso.email)
     await dialogo.getByRole("button", { name: "Entrar na fila" }).click()
     const envio = dialogo.getByRole("button", { name: "Enviando…" })
@@ -110,5 +103,5 @@ test("mostra o símbolo no botão enquanto a inscrição está em envio", async 
   } finally {
     resposta.resolve()
   }
-  await expect(dialogo.getByText(confirmacao)).toBeVisible()
+  await expect(dialogo.getByText("Você está na fila do Pro.")).toBeVisible()
 })
