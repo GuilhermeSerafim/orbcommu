@@ -113,31 +113,45 @@ for (const largura of [390, 1280]) {
 
 test("mantém o foco ao carregar os indicadores novamente", async ({ page }) => {
   const contas = await criarOperadores()
-  const resposta = Promise.withResolvers<void>()
-  let tentarNovamente = false
+  const falha = Promise.withResolvers<void>()
+  const sucesso = Promise.withResolvers<void>()
+  let tentativa = 0
   try {
     await page.route("**/api/fila/resumo?**", async rota => {
-      if (!tentarNovamente) {
+      if (tentativa < 2) {
+        if (tentativa === 1) await falha.promise
         await rota.fulfill({ status: 500 })
         return
       }
-      await resposta.promise
+      await sucesso.promise
       await rota.continue()
     })
     await fazerLogin(page, contas.leitora)
-    const botao = page.getByRole("button", { name: "Tentar carregar indicadores" })
+    const painel = page.getByRole("region", { name: "Indicadores da fila", exact: true })
+    const botao = painel.getByRole("button", { name: "Tentar carregar indicadores" })
+    const carregando = painel.getByText("Carregando indicadores…")
     await botao.focus()
-    tentarNovamente = true
+    tentativa = 1
     await botao.press("Enter")
-    const titulo = page.getByRole("heading", { name: "Pendências da fila" })
-    await expect(titulo).toBeFocused()
-    await expect(page.getByText("Carregando indicadores…")).toBeVisible()
+    await expect(painel).toBeFocused()
+    await expect(carregando).toBeVisible()
+    falha.resolve()
+    await expect(botao).toBeVisible()
+    await expect(painel).toBeFocused()
 
-    resposta.resolve()
-    await expect(page.getByText("Carregando indicadores…")).toHaveCount(0)
-    await expect(titulo).toBeFocused()
+    await page.keyboard.press("Tab")
+    await expect(botao).toBeFocused()
+    tentativa = 2
+    await botao.press("Enter")
+    await expect(painel).toBeFocused()
+    await expect(carregando).toBeVisible()
+    sucesso.resolve()
+    await expect(carregando).toHaveCount(0)
+    await expect(painel.getByRole("button", { name: /^Para analisar, \d+/ })).toBeVisible()
+    await expect(painel).toBeFocused()
   } finally {
-    resposta.resolve()
+    falha.resolve()
+    sucesso.resolve()
     await contas.limpar()
   }
 })

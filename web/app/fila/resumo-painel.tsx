@@ -64,11 +64,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
   const [consulta, reconsultar] = useState(0)
   const [destaque, destacar] = useState<string | null>(null)
   const menosMovimento = useReducedMotion()
-  const tituloPendencias = useRef<HTMLHeadingElement>(null)
-
-  useLayoutEffect(() => {
-    if (consulta > 0) tituloPendencias.current?.focus({ preventScroll: true })
-  }, [consulta])
+  const painel = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const controlador = new AbortController()
@@ -104,15 +100,16 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
     { nome: "Convites enviados", valor: funil.convitesEnviados, fill: "#8473ca" },
     { nome: "Entradas confirmadas", valor: funil.entradasConfirmadas, fill: "#5543b6" },
   ] : []
-  if (erro) return <div className={estilos.falha} role="status">Não foi possível carregar os indicadores.
-    <Button variant="outline" onClick={() => {
-      definirErro(false)
-      reconsultar(n => n + 1)
-    }}>Tentar carregar indicadores</Button></div>
-
-  return <div className={estilos.painel}>
+  return <section aria-label="Indicadores da fila" ref={painel} tabIndex={-1}>
+    {erro ? <div className={estilos.falha} role="status">Não foi possível carregar os indicadores.
+      <Button variant="outline" onClick={() => {
+        painel.current?.focus({ preventScroll: true })
+        definirErro(false)
+        reconsultar(n => n + 1)
+      }}>Tentar carregar indicadores</Button>
+    </div> : <div className={estilos.painel}>
     <section aria-labelledby="titulo-pendencias">
-      <h2 id="titulo-pendencias" className={estilos.subtitulo} ref={tituloPendencias} tabIndex={-1}>Pendências da fila</h2>
+      <h2 id="titulo-pendencias" className={estilos.subtitulo}>Pendências da fila</h2>
       <LayoutGroup id="indicadores-fila">
         <div className={estilos.cartoes} onPointerLeave={() => destacar(null)}>
           {indicadores.map(({ titulo, chave, detalhe, icone: Icone }) => {
@@ -195,5 +192,6 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
         </Tabs.Root>
       </section>
     </Card>
-  </div>
+    </div>}
+  </section>
 }
