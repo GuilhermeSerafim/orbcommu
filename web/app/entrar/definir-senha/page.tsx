@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { Cabecalho } from "@/components/cabecalho"
-import { Button } from "@/components/ui/button"
+import { BotaoSubmitPendente } from "@/components/botao-submit-pendente"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { obterAcesso } from "@/lib/acesso"
@@ -22,7 +22,7 @@ export default async function DefinirSenha({ searchParams }: { searchParams: Pro
   if (acesso.tipo !== "definir_senha") redirect("/fila")
   const { erro } = await searchParams
   return <>
-    <Cabecalho><form action={sair}><Button variant="ghost">Sair</Button></form></Cabecalho>
+    <Cabecalho><form action={sair}><BotaoSubmitPendente variant="ghost" rotulo="Sair" durante="Saindo…" /></form></Cabecalho>
     <main className="login formulario-area">
       <h1>Defina sua senha</h1>
       <p>Escolha uma senha pessoal para acessar o painel.</p>
@@ -33,7 +33,7 @@ export default async function DefinirSenha({ searchParams }: { searchParams: Pro
         <div className="campo"><Label htmlFor="confirmacao">Confirmar nova senha</Label>
           <Input id="confirmacao" name="confirmacao" type="password" autoComplete="new-password" minLength={MINIMO_CARACTERES_SENHA} required /></div>
         {erro && mensagens[erro] && <p className="aviso-erro" role="alert">{mensagens[erro]}</p>}
-        <Button type="submit" className="acao-principal">Salvar senha e entrar</Button>
+        <BotaoSubmitPendente className="acao-principal" rotulo="Salvar senha e entrar" durante="Salvando senha…" />
       </form>
     </main>
   </>

@@ -54,3 +54,24 @@ test("trocar para WhatsApp envia apenas o telefone e Escape devolve o foco", asy
   await expect(dialogo).toBeHidden()
   await expect(botaoDeOrigem).toBeFocused()
 })
+
+test("mostra o símbolo no botão enquanto a inscrição está em envio", async ({ page, caso }) => {
+  const resposta = Promise.withResolvers<void>()
+  await page.route("**/api/demonstracao", async rota => {
+    if (rota.request().method() === "POST") await resposta.promise
+    await rota.continue()
+  })
+  const dialogo = page.getByRole("dialog")
+  try {
+    await page.goto("/organizadores")
+    await page.getByRole("button", { name: "Entrar na fila da demonstração", exact: true }).first().click()
+    await dialogo.getByRole("textbox", { name: "E-mail" }).fill(caso.email)
+    await dialogo.getByRole("button", { name: "Entrar na fila" }).click()
+    const envio = dialogo.getByRole("button", { name: "Enviando…" })
+    await expect(envio).toBeDisabled()
+    await expect(envio.locator('img[src="/icon.svg"]')).toHaveCount(1)
+  } finally {
+    resposta.resolve()
+  }
+  await expect(dialogo.getByText(confirmacao)).toBeVisible()
+})

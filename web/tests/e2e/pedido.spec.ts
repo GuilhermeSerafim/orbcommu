@@ -130,3 +130,27 @@ test("mostra o erro junto ao WhatsApp no desktop", async ({ page }) => {
   await expect(campo).toHaveAccessibleDescription("Informe um WhatsApp com DDD, por exemplo (11) 91234-5678.")
   await expect(campo).toBeFocused()
 })
+
+test("mostra que o pedido está em envio antes de receber a confirmação", async ({ page, caso }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  const resposta = Promise.withResolvers<void>()
+  await page.route("**/api/pedidos/meet-up-tech-sp", async rota => {
+    if (rota.request().method() === "POST") await resposta.promise
+    await rota.continue()
+  })
+  try {
+    await page.goto("/participar/meet-up-tech-sp")
+    await page.getByLabel("Como você quer ser chamado?").fill(caso.pedido.nome)
+    await page.getByLabel("WhatsApp com DDD").fill(caso.pedido.telefone)
+    await page.getByRole("button", { name: "Enviar pedido" }).click()
+    const envio = page.getByRole("button", { name: "Enviando pedido…" })
+    await expect(envio).toBeDisabled()
+    await expect(envio.locator('img[src="/icon.svg"]')).toHaveCount(1)
+    await expect(envio.locator(".indicador-espera")).toHaveCSS("animation-duration", "1.2s")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await expect(envio.locator(".indicador-espera")).toHaveCSS("animation-name", "none")
+  } finally {
+    resposta.resolve()
+  }
+  await expect(page.getByText(confirmacao, { exact: true })).toBeVisible()
+})

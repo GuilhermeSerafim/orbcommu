@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { Inscricao } from "@/lib/demonstracao"
@@ -11,6 +12,7 @@ import estilos from "./landing.module.css"
 type Interesse = Inscricao["interesse"]
 type Abertura = { interesse: Interesse; disparador: HTMLButtonElement }
 type Sessao = Abertura & { id: number }
+const rotuloPendente = "Enviando…"
 
 const AbrirInscricao = createContext<((abertura: Abertura) => void) | null>(null)
 
@@ -195,9 +197,10 @@ function Formulario({ interesse, aoConfirmar }: { interesse: Interesse; aoConfir
               : "Informe um WhatsApp com DDD, por exemplo (11) 99999-0000."}
           </p>
         )}
-        <Button type="submit" className={estilos.acaoDialogo} disabled={pendente}>
-          {pendente ? "Enviando…" : "Entrar na fila"}
+        <Button type="submit" className={estilos.acaoDialogo} disabled={pendente} aria-busy={pendente || undefined}>
+          {pendente ? <>{rotuloPendente} <IndicadorEspera /></> : "Entrar na fila"}
         </Button>
+        <span className="sr-only" role="status">{pendente ? rotuloPendente : ""}</span>
       </form>
     </>
   )

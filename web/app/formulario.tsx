@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { ArrowRight, Check, LoaderCircle } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -10,6 +11,7 @@ import type { PedidoValido } from "../lib/entrada"
 import type { FilaPublica } from "@/lib/filas-publicas"
 
 type Campos = Partial<Record<keyof PedidoValido, string>>
+const rotuloPendente = "Enviando pedido…"
 
 export default function Formulario({ fila, divulgacao }: Readonly<{ fila: Pick<FilaPublica, "slug" | "titulo" | "destino">; divulgacao?: string }>) {
   const [campos, setCampos] = useState<Campos>({})
@@ -93,9 +95,10 @@ export default function Formulario({ fila, divulgacao }: Readonly<{ fila: Pick<F
         {campos.motivacao && <small id="erro-motivacao" role="alert">{campos.motivacao}</small>}
       </div>
       {falhou && <p className="aviso-erro" role="alert">Não foi possível guardar seu pedido. Tente enviar novamente.</p>}
-      <Button type="submit" className="acao-principal" disabled={!pronto || enviando}>
-        Enviar pedido {enviando ? <LoaderCircle className="girar" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+      <Button type="submit" className="acao-principal" disabled={!pronto || enviando} aria-busy={enviando || undefined}>
+        {enviando ? <>{rotuloPendente} <IndicadorEspera /></> : <>Enviar pedido <ArrowRight aria-hidden="true" /></>}
       </Button>
+      <span className="sr-only" role="status">{enviando ? rotuloPendente : ""}</span>
     </form>
   </section>
 }
