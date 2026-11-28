@@ -1,5 +1,6 @@
-import { BotaoDemonstracao } from "./inscricao"
+import { AcessoFree } from "./acesso-free"
 import { AcordeaoDuvidas } from "./acordeao-duvidas"
+import { Planos } from "./planos"
 import { PlusIcon } from "lucide-react"
 import estilos from "./landing.module.css"
 
@@ -18,12 +19,16 @@ const etapas = [
 ]
 
 const perguntas = [
-  ["Serve para um workshop de 20 vagas?", "Se a sua equipe recebe pedidos e chama participantes quando abre vaga, esse é o fluxo que você pode conhecer na demonstração. O piloto acompanha a entrada nos grupos da comunidade parceira."],
-  ["Quem decide quem recebe o convite?", "Sua equipe. Os pedidos chegam em ordem, e vocês analisam, aprovam e chamam cada pessoa pelo WhatsApp."],
+  ["Serve para um workshop de 20 vagas?", "Sim. Sua equipe recebe as inscrições, acompanha quem já entrou e chama a próxima pessoa quando alguém desiste."],
+  ["Como acesso o Free?", "Selecione “Acessar o Free” e entre com sua conta de equipe. Se a sua organização ainda não tem acesso, solicite a ativação na tela de entrada."],
+  ["Quem decide quem recebe o convite?", "Sua equipe aprova quem pode entrar. No Free, vocês enviam o convite. No Pro, a fila chama o próximo aprovado automaticamente. No Premium, o Orb segue essas mesmas regras para combinar horários e resolver trocas. Se o pedido exigir uma exceção, ele chama sua equipe."],
+  ["O que posso pedir ao Orb pelo WhatsApp?", "Por exemplo, “Orb, crie o workshop de sábado, das 14h às 16h, com 20 vagas, e me envie o QR Code”. O Orb cria o evento no OrbCommu, registra o horário no Google Calendar da equipe, se conectado, e devolve o código de inscrição na conversa. O Premium inclui as automações do Pro. Durante o evento, você também pode pedir ao Orb que chame os próximos aprovados e avise quem respondeu."],
+  ["O Orb pode criar grupos e adicionar pessoas?", "A integração de grupos da Meta exige uma conta comercial oficial (OBA) e permite criar grupos de até 8 participantes. Nesses grupos, o Orb envia o link de convite. A pessoa escolhe entrar e, quando houver pedido de entrada, o Orb pode aprová-lo conforme as regras da equipe. Para um grupo maior já existente, o Orb pode enviar aos aprovados o link fornecido pela organização."],
   ["E se o grupo já estiver lotado?", "O pedido aprovado continua na fila. Quando houver espaço, a equipe pode convidar a próxima pessoa e conferir a entrada."],
   ["Como sei qual divulgação trouxe cliques?", "Cada canal pode ter um link identificado ou um QR. Quando alguém abre esse link, o clique fica associado à divulgação de origem."],
-  ["Quanto custa uma edição?", "O valor é sob consulta. A proposta reúne uma campanha com a comunidade parceira e um resumo de cliques, pedidos e entradas confirmadas."],
-  ["Quando vou ver a demonstração?", "Ao enviar seu e-mail ou WhatsApp, você recebe a confirmação na tela e aguarda na fila. A inscrição não marca uma data."],
+  ["Como funciona a mensalidade?", "O Free é gratuito. Os planos pagos têm mensalidade fixa por organização. Você pode entrar na lista de espera sem iniciar uma assinatura."],
+  ["O preço muda com o número de inscritos?", "O valor mensal do plano é o mesmo, independentemente de quantas pessoas se inscrevam nas suas turmas ou eventos."],
+  ["Como entro na fila do Pro ou do Premium?", "Escolha o plano e deixe um e-mail ou WhatsApp. A confirmação aparece na tela assim que seu contato entra na lista de espera daquele plano."],
 ] as const
 
 export function ComoFunciona() {
@@ -52,32 +57,7 @@ export function ComoFunciona() {
 export function Fechamento() {
   return (
     <div className={estilos.fechamento}>
-      <section id="planos" className={estilos.planos} aria-labelledby="titulo-planos">
-        <div className={estilos.larguraFechamento}>
-          <h2 id="titulo-planos">Compare os planos</h2>
-          <p className={estilos.introducaoPlanos}>Entre na fila para conhecer a operação. Se já tem um evento em vista, você também pode registrar interesse em uma edição.</p>
-          <div className={estilos.opcoesPlanos}>
-            <article>
-              <h3>Demonstração</h3>
-              <p>Conheça a fila pela perspectiva de quem organiza. Veja como um pedido chega, como a equipe convida e quando a entrada aparece como confirmada.</p>
-              <dl>
-                <div><dt>Disponibilidade</dt><dd>Lista de espera</dd></div>
-                <div><dt>Para solicitar</dt><dd>E-mail ou WhatsApp</dd></div>
-              </dl>
-              <BotaoDemonstracao />
-            </article>
-            <article>
-              <h3>Por edição</h3>
-              <p>Divulgue uma edição com a comunidade parceira. Use os totais de cliques, pedidos e entradas confirmadas para planejar a próxima divulgação.</p>
-              <dl>
-                <div><dt>Investimento</dt><dd>Sob consulta</dd></div>
-                <div><dt>Entrega</dt><dd>Campanha e resumo da edição</dd></div>
-              </dl>
-              <BotaoDemonstracao interesse="edicao" />
-            </article>
-          </div>
-        </div>
-      </section>
+      <Planos />
       <section id="duvidas" className={estilos.duvidas} aria-labelledby="titulo-duvidas">
         <div className={estilos.larguraFechamento}>
           <h2 id="titulo-duvidas">Dúvidas frequentes</h2>
@@ -95,9 +75,10 @@ export function Fechamento() {
       <section className={estilos.chamadaFinal} aria-labelledby="titulo-chamada-final">
         <div className={estilos.larguraFechamento}>
           <h2 id="titulo-chamada-final">Quem você vai chamar na próxima vaga?</h2>
-          <p>Veja como sua equipe pode cuidar da fila do próximo workshop ou evento. Deixe um e-mail ou WhatsApp para entrar na lista de espera da demonstração.</p>
+          <p>Acesse a fila no Free para enviar o próximo convite. Para automatizar os convites ou distribuir vagas entre turmas, escolha um plano pago e entre na lista de espera.</p>
           <div className={estilos.acoesFinais}>
-            <BotaoDemonstracao />
+            <AcessoFree />
+            <a href="#planos">Comparar planos</a>
           </div>
         </div>
       </section>

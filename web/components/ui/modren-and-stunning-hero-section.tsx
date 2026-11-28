@@ -51,7 +51,7 @@ export function Abertura({ chamada, navegacao }: { chamada: ReactNode; navegacao
             {chamada}
             <a href="#como-funciona">Ver como funciona</a>
           </div>
-          <p className={estilos.nota}>Basta deixar um e-mail ou WhatsApp.</p>
+          <p className={estilos.nota}>Entre com sua conta de equipe ou solicite acesso para sua organização.</p>
         </div>
         <Painel automatico={automatico} />
       </section>
