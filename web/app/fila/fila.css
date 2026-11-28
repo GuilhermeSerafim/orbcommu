@@ -16,10 +16,13 @@
 .selecao select { width: 100%; appearance: none; padding: 0 34px 0 12px; }
 .selecao svg { right: 12px; }
 .pedidos { list-style: none; margin: 0; padding: 0; }
-.lista-colunas, .pedidos li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(124px, .65fr) 96px; gap: 20px; padding-inline: clamp(18px, 3vw, 32px); }
+.lista-colunas, .pedidos li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(124px, .65fr) 44px; gap: 20px; padding-inline: clamp(18px, 3vw, 32px); }
 .lista-colunas { background: var(--lavanda); color: var(--cinza); font-size: 12px; font-weight: 650; padding-block: 11px; }
 .pedidos li { align-items: start; padding-block: 17px; border-bottom: 1px solid var(--linha); }
 .pedidos li:last-child { border: 0; }
+.esqueleto-nome { width: min(100%, 10rem); height: 19px; }
+.esqueleto-detalhe { width: min(100%, 6rem); height: 14px; }
+.esqueleto-situacao { width: 6rem; height: 26px; border-radius: 100px; }
 .pessoa, .origem { display: grid; gap: 3px; }
 .pessoa strong { font: 700 19px/1.2 var(--titulo); letter-spacing: -.03em; }
 .pessoa span, .origem time, .motivacao { font-size: 14px; color: var(--cinza); }
@@ -33,7 +36,7 @@
 .situacao[data-tom="confirmada"] { background: #e3f3ea; color: #1f6147; }
 .estado-pedido { display: grid; gap: 4px; }
 .autor-envio { color: var(--cinza); font-size: 13px; }
-.abrir-historico { justify-self: end; min-height: 44px; color: var(--cinza); }
+.abrir-historico { justify-self: end; width: 44px; min-height: 44px; color: var(--cinza); }
 .historico-pedido { overflow-wrap: anywhere; background: var(--superficie); border-color: var(--linha); }
 .historico-pedido h2 { padding-right: 36px; font: 700 22px/1.25 var(--titulo); }
 .historico-pedido > p, .dia-historico time, .dia-historico li span { color: var(--cinza); font-size: 14px; }

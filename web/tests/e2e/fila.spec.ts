@@ -50,6 +50,112 @@ test("protege também o total filtrado", async ({ page, browser, request }) => {
   }
 })
 
+for (const largura of [390, 1280]) {
+  test(`mostra a estrutura da fila e libera os pedidos antes dos indicadores em ${largura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: largura === 390 ? 844 : 800 })
+    const contas = await criarOperadores()
+    const pedidos = Promise.withResolvers<void>()
+    const resumo = Promise.withResolvers<void>()
+    try {
+      await semear("Ana")
+      await page.route("**/api/fila?**", async rota => {
+        await pedidos.promise
+        await rota.continue()
+      })
+      await page.route("**/api/fila/resumo?**", async rota => {
+        await resumo.promise
+        await rota.continue()
+      })
+      await fazerLogin(page, contas.primeira)
+
+      const lista = page.getByRole("region", { name: "Consulta de pedidos" })
+      const linhas = lista.locator("[data-esqueleto-pedido]")
+      const contadores = page.locator("[data-esqueleto-indicador]")
+      const grafico = page.getByRole("region", { name: "Resultados dos pedidos" })
+      await expect(linhas).toHaveCount(5)
+      await expect(linhas.first()).toBeVisible()
+      await expect(linhas.first()).toHaveAttribute("aria-hidden", "true")
+      await expect(linhas.locator("button, a, input")).toHaveCount(0)
+      await expect(lista.getByText("Nenhum pedido encontrado.")).toHaveCount(0)
+      await expect(lista.getByRole("status")).toHaveText("Carregando pedidos…")
+      await expect(contadores).toHaveCount(4)
+      await expect(contadores.first()).toBeVisible()
+      const conversao = page.getByRole("region", { name: "Quantos pedidos viraram entrada?" })
+      const legenda = conversao.locator("p [data-slot=skeleton]")
+      await expect(legenda).toHaveCSS("width", "160px")
+      await expect(grafico.getByRole("tabpanel").locator("[data-slot=skeleton]").first()).toBeVisible()
+      await expect(page.getByRole("button", { name: /^Para analisar\./ })).toBeEnabled()
+
+      const tamanho = lista.getByLabel("Pessoas por página")
+      await tamanho.selectOption("10")
+      await expect(linhas).toHaveCount(10)
+      await tamanho.selectOption("20")
+      await expect(linhas).toHaveCount(20)
+      const busca = lista.getByLabel("Pesquisar")
+      await busca.fill(marcador)
+      await expect(busca).toBeFocused()
+      pedidos.resolve()
+      await expect(lista.getByText("1–1 de 1")).toBeVisible()
+      await expect(lista.getByRole("listitem")).toContainText("Ana")
+      await expect(lista.getByRole("button", { name: /^Histórico de Ana/ })).toBeEnabled()
+      await expect(contadores).toHaveCount(4)
+
+      resumo.resolve()
+      await expect(contadores).toHaveCount(0)
+      await expect(page.getByRole("button", { name: /^Para analisar, \d+/ })).toBeEnabled()
+    } finally {
+      pedidos.resolve()
+      resumo.resolve()
+      await contas.limpar()
+    }
+  })
+}
+
+test("mantém o foco ao carregar os indicadores novamente", async ({ page }) => {
+  const contas = await criarOperadores()
+  const falha = Promise.withResolvers<void>()
+  const sucesso = Promise.withResolvers<void>()
+  let tentativa = 0
+  try {
+    await page.route("**/api/fila/resumo?**", async rota => {
+      if (tentativa < 2) {
+        if (tentativa === 1) await falha.promise
+        await rota.fulfill({ status: 500 })
+        return
+      }
+      await sucesso.promise
+      await rota.continue()
+    })
+    await fazerLogin(page, contas.leitora)
+    const painel = page.getByRole("region", { name: "Indicadores da fila", exact: true })
+    const botao = painel.getByRole("button", { name: "Tentar carregar indicadores" })
+    const carregando = painel.getByText("Carregando indicadores…")
+    await botao.focus()
+    tentativa = 1
+    await botao.press("Enter")
+    await expect(painel).toBeFocused()
+    await expect(carregando).toHaveClass("sr-only")
+    falha.resolve()
+    await expect(botao).toBeVisible()
+    await expect(painel).toBeFocused()
+
+    await page.keyboard.press("Tab")
+    await expect(botao).toBeFocused()
+    tentativa = 2
+    await botao.press("Enter")
+    await expect(painel).toBeFocused()
+    await expect(carregando).toHaveClass("sr-only")
+    sucesso.resolve()
+    await expect(carregando).toHaveCount(0)
+    await expect(painel.getByRole("button", { name: /^Para analisar, \d+/ })).toBeVisible()
+    await expect(painel).toBeFocused()
+  } finally {
+    falha.resolve()
+    sucesso.resolve()
+    await contas.limpar()
+  }
+})
+
 test("busca a partir da página dois", async ({ page }) => {
   const contas = await criarOperadores()
   try {
@@ -134,6 +240,7 @@ test("mantém a leitura e a altura do gráfico ao trocar as abas e aguardar outr
     const posicaoLista = () => tituloLista.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
     const alturaGrafico = () => grafico.evaluate(el => el.getBoundingClientRect().height)
     await expect(leitura).toContainText("25%")
+    await expect(leitura.locator('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]')).toHaveCount(0)
     await expect(painel.locator("dd")).toHaveText(["20", "11", "9", "5"])
     await page.evaluate(() => document.fonts.ready)
     const alturaInicial = await alturaGrafico()
@@ -147,6 +254,9 @@ test("mantém a leitura e a altura do gráfico ao trocar as abas e aguardar outr
     const requisicao = page.waitForRequest(req => req.url().endsWith("/api/fila/resumo?dias=30"))
     await grafico.getByRole("button", { name: "30 dias" }).click()
     await requisicao
+    await expect.soft(grafico.getByRole("status")).toHaveText("Exibindo 7 dias enquanto atualiza…", { timeout: 1000 })
+    expect.soft(Math.abs(await alturaGrafico() - alturaInicial)).toBeLessThanOrEqual(1)
+    expect.soft(Math.abs(await posicaoLista() - topoInicial)).toBeLessThanOrEqual(1)
     await expect.soft(leitura).toContainText("25%", { timeout: 1000 })
     await expect.soft(painel.getByText("2 de 4 pedidos")).toBeVisible({ timeout: 1000 })
     await etapas.click()
@@ -165,6 +275,7 @@ test("mantém a leitura e a altura do gráfico ao trocar as abas e aguardar outr
     })
     responder()
     await expect(leitura).toContainText("18 de 45")
+    await expect(grafico.getByText("Exibindo 7 dias enquanto atualiza…")).toHaveCount(0)
     await expect(leitura).toContainText("40%")
     await expect(painel.locator("dd")).toHaveText(["45", "33", "28", "18"])
     const percentuais = await monitor.evaluate(async ({ valores, observador }) => {
@@ -198,33 +309,54 @@ test("descarta resposta atrasada e limpa a fila ao perder o acesso", async ({ pa
   const bloqueio = new Promise<void>(resolve => { liberar = resolve })
   let concluir!: () => void
   const antigaConcluida = new Promise<void>(resolve => { concluir = resolve })
+  const atualizar = Promise.withResolvers<void>()
   try {
     await semear("Ana")
+    await semear("Bia")
+    const buscaAna = "Ana " + marcador
+    const buscaAntiga = "Bia " + marcador
     await fazerLogin(page, contas.primeira)
     const busca = page.getByLabel("Pesquisar")
-    await busca.fill(marcador)
+    await busca.fill(buscaAna)
     await expect(page.getByText("1–1 de 1")).toBeVisible()
-    const antiga = page.waitForRequest(req => new URL(req.url()).searchParams.get("busca") === "atrasada")
+    const pendencias = page.getByRole("region", { name: "Pendências da fila" })
+    await expect(pendencias.getByRole("button", { name: /^Para analisar, \d+/ })).toBeVisible()
+    const antiga = page.waitForRequest(req => new URL(req.url()).searchParams.get("busca") === buscaAntiga)
     await page.route("**/api/fila?**", async route => {
-      if (new URL(route.request().url()).searchParams.get("busca") === "atrasada") {
+      if (new URL(route.request().url()).searchParams.get("busca") === buscaAntiga) {
         const resposta = await route.fetch()
         await bloqueio
         try { await route.fulfill({ response: resposta }) } finally { concluir() }
-      } else await route.continue()
+      } else {
+        await atualizar.promise
+        await route.continue()
+      }
     })
-    await busca.fill("atrasada")
+    const atualizacao = page.waitForRequest(req => new URL(req.url()).searchParams.get("busca") === buscaAna)
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+    await atualizacao
+    await expect(page.getByRole("listitem")).toContainText("Ana")
+    await expect(page.locator("[data-esqueleto-pedido]")).toHaveCount(0)
+
+    await busca.fill(buscaAntiga)
     await antiga
-    await busca.fill(marcador)
+    await expect(page.getByRole("listitem")).toHaveCount(0)
+    await expect(busca).toBeFocused()
+    await busca.fill(buscaAna)
+    atualizar.resolve()
     await expect(page.getByText("1–1 de 1")).toBeVisible()
     liberar()
     await antigaConcluida
-    await expect(page.getByText("1–1 de 1")).toBeVisible()
+    await expect(page.getByRole("listitem")).toHaveCount(1)
+    await expect(page.getByRole("listitem")).toContainText("Ana")
     await page.context().clearCookies()
     await busca.fill("outra")
     await expect(page.getByRole("main").getByRole("alert")).toContainText("Esta sessão não tem acesso")
     await expect(page.getByRole("listitem")).toHaveCount(0)
     await expect(page.getByText("1–1 de 1")).toHaveCount(0)
+    await expect(pendencias).toHaveCount(0)
   } finally {
+    atualizar.resolve()
     liberar()
     await contas.limpar()
   }

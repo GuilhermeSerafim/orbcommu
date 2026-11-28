@@ -1,7 +1,8 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { CircleX } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import type { AcaoPedido, ResultadoAcao } from "../../lib/operacao"
 import { agirNoPedido } from "./acoes"
 import type { AberturaWhatsApp } from "./aba-whatsapp"
@@ -17,6 +18,19 @@ const mensagens = {
 
 const avisoChamada = "A resposta da chamada se perdeu. Confira a situação do pedido antes de continuar."
 
+const rotulosPendentes = {
+  conversar: "Abrindo conversa…",
+  aprovar: "Aprovando…",
+  encerrar: "Encerrando…",
+  chamar: "Chamando…",
+  confirmar_envio: "Confirmando envio…",
+  reabrir: "Reabrindo…",
+  desfazer: "Desfazendo…",
+  confirmar_entrada: "Confirmando entrada…",
+  desistir: "Registrando desistência…",
+  encerrar_sem_aceite: "Encerrando…",
+} satisfies Record<AcaoPedido, string>
+
 type Alternativa = { url: string; reservaId?: string }
 type Props = {
   id: string
@@ -29,7 +43,7 @@ type Props = {
 
 export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atualizar, prepararAba }: Props) {
   const emAndamento = useRef(false)
-  const [pendente, setPendente] = useState(false)
+  const [pendente, setPendente] = useState<AcaoPedido | null>(null)
   const [erro, setErro] = useState<string>()
   const [alternativa, setAlternativa] = useState<Alternativa>()
   const linkAlternativo = useRef<HTMLAnchorElement>(null)
@@ -41,7 +55,7 @@ export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atual
     botao.focus()
     if (acao === "chamar") aoIniciarChamada()
     const conversa = ["conversar", "chamar", "reabrir"].includes(acao) ? prepararAba() : null
-    setPendente(true)
+    setPendente(acao)
     setErro(undefined)
     setAlternativa(undefined)
 
@@ -70,30 +84,33 @@ export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atual
       atualizar()
     } finally {
       emAndamento.current = false
-      setPendente(false)
+      setPendente(null)
     }
   }
 
-  return <div className="acoes-pedido" role="group" aria-label="Ações do pedido" aria-busy={pendente}>
+  function botaoAcao(acao: AcaoPedido, rotulo: ReactNode, variant?: "outline" | "ghost", className?: string) {
+    return <Button variant={variant} className={className} type="button" aria-disabled={pendente !== null} onClick={e => void agir(acao, e.currentTarget)}>
+      {pendente === acao ? <>{rotulosPendentes[acao]} <IndicadorEspera /></> : rotulo}
+    </Button>
+  }
+
+  return <><div className="acoes-pedido" role="group" aria-label="Ações do pedido" aria-busy={pendente !== null}>
     {situacao === "Para analisar" && <>
-      <Button variant="outline" type="button" aria-disabled={pendente} onClick={e => void agir("conversar", e.currentTarget)}>Conversar no WhatsApp</Button>
-      <Button type="button" aria-disabled={pendente} onClick={e => void agir("aprovar", e.currentTarget)}>Aprovar</Button>
-      <Button variant="outline" className="encerrar-pedido border-destructive bg-white text-destructive hover:bg-destructive/10 hover:text-destructive"
-        type="button" aria-disabled={pendente} onClick={e => void agir("encerrar", e.currentTarget)}>
-        <CircleX aria-hidden="true" />Encerrar pedido
-      </Button>
+      {botaoAcao("conversar", "Conversar no WhatsApp", "outline")}
+      {botaoAcao("aprovar", "Aprovar")}
+      {botaoAcao("encerrar", <><CircleX aria-hidden="true" />Encerrar pedido</>, "outline",
+        "encerrar-pedido border-destructive bg-white text-destructive hover:bg-destructive/10 hover:text-destructive")}
     </>}
-    {situacao === "Aguardando vaga" &&
-      <Button type="button" aria-disabled={pendente} onClick={e => void agir("chamar", e.currentTarget)}>Chamar</Button>}
+    {situacao === "Aguardando vaga" && botaoAcao("chamar", "Chamar")}
     {situacao === "Chamada iniciada" && <>
-      <Button type="button" aria-disabled={pendente} onClick={e => void agir("confirmar_envio", e.currentTarget)}>Confirmar envio</Button>
-      <Button variant="outline" type="button" aria-disabled={pendente} onClick={e => void agir("reabrir", e.currentTarget)}>Reabrir conversa</Button>
-      <Button variant="ghost" type="button" aria-disabled={pendente} onClick={e => void agir("desfazer", e.currentTarget)}>Desfazer chamada</Button>
+      {botaoAcao("confirmar_envio", "Confirmar envio")}
+      {botaoAcao("reabrir", "Reabrir conversa", "outline")}
+      {botaoAcao("desfazer", "Desfazer chamada", "ghost")}
     </>}
     {(situacao === "Convite enviado" || situacao === "A conferir") && <>
-      <Button type="button" aria-disabled={pendente} onClick={e => void agir("confirmar_entrada", e.currentTarget)}>Confirmar entrada</Button>
-      <Button variant="outline" type="button" aria-disabled={pendente} onClick={e => void agir("desistir", e.currentTarget)}>Registrar desistência</Button>
-      {situacao === "A conferir" && <Button variant="ghost" type="button" aria-disabled={pendente} onClick={e => void agir("encerrar_sem_aceite", e.currentTarget)}>Encerrar sem aceite</Button>}
+      {botaoAcao("confirmar_entrada", "Confirmar entrada")}
+      {botaoAcao("desistir", "Registrar desistência", "outline")}
+      {situacao === "A conferir" && botaoAcao("encerrar_sem_aceite", "Encerrar sem aceite", "ghost")}
     </>}
     {erro && <p className="aviso-acao" role="alert">{erro}</p>}
     {alternativa && (alternativa.reservaId ? situacao === "Chamada iniciada" && alternativa.reservaId === reservaId : situacao === "Para analisar") && <p className="aviso-acao">
@@ -102,5 +119,5 @@ export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atual
         if (!evento.ctrlKey && !evento.metaKey && !evento.shiftKey && !evento.altKey && prepararAba().abrir(alternativa.url)) evento.preventDefault()
       }}>Abrir a conversa</a>
     </p>}
-  </div>
+  </div><span className="sr-only" role="status">{pendente ? rotulosPendentes[pendente] : ""}</span></>
 }

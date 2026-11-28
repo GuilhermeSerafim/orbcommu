@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react"
 import { Cabecalho } from "@/components/cabecalho"
-import { Button } from "@/components/ui/button"
+import { BotaoSubmitPendente } from "@/components/botao-submit-pendente"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { entrar } from "./actions"
@@ -27,7 +27,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <Input id="senha" name="senha" type="password" autoComplete="current-password" required />
         </div>
         {erro && <p className="aviso-erro" role="alert">Não foi possível entrar. Confira seu e-mail e sua senha.</p>}
-        <Button type="submit" className="acao-principal">Entrar <ArrowRight aria-hidden="true" /></Button>
+        <BotaoSubmitPendente className="acao-principal" rotulo={<>Entrar <ArrowRight aria-hidden="true" /></>} durante="Entrando…" />
       </form>
     </main>
   </>

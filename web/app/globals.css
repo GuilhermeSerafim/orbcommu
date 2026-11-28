@@ -76,8 +76,10 @@ input::placeholder, textarea::placeholder { color: var(--cinza); }
 .secao-simbolo { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--lavanda); color: var(--violeta); margin-bottom: 20px; }
 .recibo h1 { font-size: clamp(32px, 3.5vw, 52px); }
 .recibo h1:focus { outline: none; }
+.indicador-espera { --diametro-marca: 16px; display: inline-flex; flex: none; border-radius: 50%; background: var(--superficie); }
+.indicador-espera[data-tamanho="24"] { --diametro-marca: 24px; }
 @media (prefers-reduced-motion: no-preference) {
-  .girar { animation: girar 1s linear infinite; }
+  .indicador-espera { animation: girar 1.2s linear infinite; }
   @keyframes girar { to { transform: rotate(360deg); } }
 }
 @media (max-width: 780px) {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import { Cabecalho } from "@/components/cabecalho"
 import { NavegacaoEquipe } from "@/components/navegacao-equipe"
-import { Button } from "@/components/ui/button"
+import { BotaoSubmitPendente } from "@/components/botao-submit-pendente"
 import { obterAcesso } from "@/lib/acesso"
 import { listarEquipe } from "@/lib/equipe"
 import { sair } from "../../entrar/actions"
@@ -17,7 +17,7 @@ export default async function Equipe() {
   if (acesso.tipo !== "operador" || !acesso.superadmin) redirect("/fila")
   const equipe = await listarEquipe(acesso)
   return <>
-    <Cabecalho><form action={sair}><Button variant="ghost">Sair</Button></form></Cabecalho>
+    <Cabecalho><form action={sair}><BotaoSubmitPendente variant="ghost" rotulo="Sair" durante="Saindo…" /></form></Cabecalho>
     <main className="painel">
       <NavegacaoEquipe atual="equipe" superadmin />
       <header className="painel-titulo"><h1>Acessos da equipe</h1></header>

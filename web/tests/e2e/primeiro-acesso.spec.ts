@@ -28,7 +28,20 @@ test("a senha temporária exige troca, e só o superadmin pode redefinir outra c
     await admin.getByRole("link", { name: "Equipe", exact: true }).click()
     const membro = admin.getByRole("region", { name: contas.segunda.email })
     await membro.getByRole("button", { name: "Redefinir senha" }).click()
-    await membro.getByRole("button", { name: "Gerar senha temporária" }).click()
+    const resposta = Promise.withResolvers<void>()
+    await admin.route("**/fila/equipe", async route => {
+      const pedido = route.request()
+      if (pedido.method() === "POST" && pedido.headers()["next-action"]) await resposta.promise
+      await route.continue()
+    })
+    try {
+      await membro.getByRole("button", { name: "Gerar senha temporária" }).click()
+      await expect(membro.getByRole("button", { name: "Gerando senha…" })).toBeDisabled()
+      await expect(membro.getByRole("button", { name: "Cancelar" })).toBeDisabled()
+      await expect(admin.getByRole("region", { name: contas.leitora.email }).getByRole("button", { name: "Redefinir senha" })).toBeEnabled()
+    } finally {
+      resposta.resolve()
+    }
     const temporaria = await membro.locator("code").innerText()
     expect([401, 403]).toContain((await primeiro.request.get("/api/fila")).status())
     await fazerLogin(page, { ...contas.segunda, senha: pessoal })

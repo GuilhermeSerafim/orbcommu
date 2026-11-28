@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { ArrowUpRight, ClipboardList, Clock3, ScanEye, Send } from "lucide-react"
 import { animate, AnimatePresence, LayoutGroup, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
 import { Tabs } from "radix-ui"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ChartContainer } from "@/components/ui/chart"
 import CountUp from "@/components/ui/count-up"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { FiltroFila } from "@/lib/fila"
 import type { ResumoFila } from "@/lib/painel-fila"
 import estilos from "./resumo-painel.module.css"
@@ -92,8 +93,8 @@ function BarraOrigem({ fracao, reduzirMovimento }: { fracao: number; reduzirMovi
   return <span className={estilos.trilho} aria-hidden="true"><motion.i style={{ scaleX: reduzirMovimento ? fracao : largura }} /></span>
 }
 
-function AbasResultados({ periodos, etapas, children, atualizandoPeriodo }: {
-  periodos: ReactNode; etapas: ReactNode; children: ReactNode; atualizandoPeriodo: boolean
+function AbasResultados({ periodos, etapas, children, carregando, status }: {
+  periodos: ReactNode; etapas: ReactNode; children: ReactNode; carregando: boolean; status: ReactNode
 }) {
   const [aba, definirAba] = useState("etapas")
   return <Tabs.Root value={aba} onValueChange={definirAba} data-aba={aba} className={estilos.resultadosAbas}>
@@ -104,13 +105,20 @@ function AbasResultados({ periodos, etapas, children, atualizandoPeriodo }: {
       </Tabs.List>
       {periodos}
     </div>
-    <div className={estilos.visualizacoes} aria-busy={atualizandoPeriodo}>
+    <p className={estilos.periodoExibido} role="status">{status}</p>
+    <div className={estilos.visualizacoes} aria-busy={carregando}>
       <div className={estilos.paineis}>
         <Tabs.Content value="etapas" forceMount inert={aba !== "etapas"} aria-hidden={aba !== "etapas"}>{etapas}</Tabs.Content>
         <Tabs.Content value="origens" forceMount inert={aba !== "origens"} aria-hidden={aba !== "origens"}>{children}</Tabs.Content>
       </div>
     </div>
   </Tabs.Root>
+}
+
+function EsqueletoGrafico() {
+  return <div className={`${estilos.barras} ${estilos.esqueletoGrafico}`} aria-hidden="true">
+    {Array.from({ length: 4 }, (_, indice) => <Skeleton key={indice} />)}
+  </div>
 }
 
 export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
@@ -125,6 +133,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
   const [consulta, reconsultar] = useState(0)
   const [destaque, destacar] = useState<string | null>(null)
   const menosMovimento = useReducedMotion()
+  const painel = useRef<HTMLElement>(null)
   const recentes = useMemo(() => new Map<ResumoFila["dias"], { dados: ResumoFila; validade: number }>(), [api, revisao])
 
   function selecionarPeriodo(periodo: ResumoFila["dias"]) {
@@ -171,10 +180,14 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
     { nome: "Convites enviados", valor: funil.convitesEnviados, fill: "#8473ca" },
     { nome: "Entradas confirmadas", valor: funil.entradasConfirmadas, fill: "#5543b6" },
   ] : [], [funil])
-  if (erro) return <div className={estilos.falha} role="status">Não foi possível carregar os indicadores.
-    <Button variant="outline" onClick={() => reconsultar(n => n + 1)}>Tentar carregar indicadores</Button></div>
-
-  return <div className={estilos.painel}>
+  return <section aria-label="Indicadores da fila" ref={painel} tabIndex={-1}>
+    {erro ? <div className={estilos.falha} role="status">Não foi possível carregar os indicadores.
+      <Button variant="outline" onClick={() => {
+        painel.current?.focus({ preventScroll: true })
+        definirErro(false)
+        reconsultar(n => n + 1)
+      }}>Tentar carregar indicadores</Button>
+    </div> : <div className={estilos.painel}>
     <section aria-labelledby="titulo-pendencias">
       <h2 id="titulo-pendencias" className={estilos.subtitulo}>Pendências da fila</h2>
       <LayoutGroup id="indicadores-fila">
@@ -191,7 +204,9 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
                 {destaque === chave && <motion.span aria-hidden="true" className={estilos.realce}
                   layoutId={menosMovimento ? undefined : "realce-cartao"} transition={{ duration: menosMovimento ? 0 : .18 }} />}
                 <span className={estilos.cabecalhoCartao}><Icone size={17} aria-hidden="true" />{titulo}<ArrowUpRight size={16} aria-hidden="true" /></span>
-                <strong aria-hidden="true" className={estilos.contador}>{valor == null ? "—" : <CountUp to={valor} startWhen reducedMotion={Boolean(menosMovimento)} />}</strong>
+                <strong aria-hidden="true" className={estilos.contador} data-esqueleto-indicador={valor == null ? "" : undefined}>
+                  {valor == null ? <Skeleton className={estilos.esqueletoContador} /> : <CountUp to={valor} startWhen reducedMotion={Boolean(menosMovimento)} />}
+                </strong>
                 <span className={estilos.legenda}>{legenda}</span>
               </button>
             </Card>
@@ -200,18 +215,20 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
       </LayoutGroup>
     </section>
     <Card className={estilos.resultado}>
-      <section className={estilos.leitura} aria-labelledby="titulo-conversao" aria-busy={atualizandoPeriodo}>
+      <section className={estilos.leitura} aria-labelledby="titulo-conversao" aria-busy={!resumo || atualizandoPeriodo}>
         <h2 id="titulo-conversao">Quantos pedidos viraram entrada?</h2>
         <strong className={estilos.percentual} aria-hidden="true">
-          {percentual == null ? "—" : <NumeroAnimado valor={percentual} sufixo="%" reduzirMovimento={Boolean(menosMovimento)} />}
+          {!funil ? <Skeleton className={estilos.esqueletoPercentual} /> : percentual == null ? "—" : <NumeroAnimado valor={percentual} sufixo="%" reduzirMovimento={Boolean(menosMovimento)} />}
         </strong>
-        <p aria-live="polite" aria-atomic="true">{!funil ? "Carregando resultados…" : !funil.recebidos ? "Nenhum pedido recebido no período." :
+        <p>{!funil ? <Skeleton className={estilos.esqueletoConversao} /> : !funil.recebidos ? "Nenhum pedido recebido no período." :
           <><b>{funil.entradasConfirmadas} de {funil.recebidos}</b> {funil.recebidos === 1 ? "pedido com entrada confirmada." : "pedidos com entrada confirmada."}
             <span className="sr-only"> {percentual}% em {resumo?.dias} dias.</span></>}</p>
       </section>
       <section className={estilos.grafico} aria-labelledby="titulo-etapas">
         <h3 id="titulo-etapas" className="sr-only">Resultados dos pedidos</h3>
-        <AbasResultados atualizandoPeriodo={atualizandoPeriodo} periodos={
+        <AbasResultados carregando={!resumo || atualizandoPeriodo}
+          status={!resumo ? <span className="sr-only">Carregando indicadores…</span> : atualizandoPeriodo ? `Exibindo ${resumo.dias} dias enquanto atualiza…` : ""}
+          periodos={
           <div className={estilos.periodos} role="group" aria-label="Período de recebimento">
             {([7, 30] as const).map(n => <Button type="button" size="sm" variant="ghost" key={n}
               aria-pressed={dias === n} data-pendente={dias === n && atualizandoPeriodo} onClick={() => selecionarPeriodo(n)}>{n} dias</Button>)}
@@ -219,8 +236,8 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
             <div aria-hidden="true"><GraficoEtapas etapas={etapas} maximo={resumo?.escala?.pedidos ?? funil.recebidos}
               reduzirMovimento={Boolean(menosMovimento)} /></div>
             <dl className="sr-only">{etapas.map(etapa => <div key={etapa.nome}><dt>{etapa.nome}</dt><dd>{etapa.valor}</dd></div>)}</dl>
-          </> : <div className={estilos.barras} />}>
-          {!funil ? <div className={estilos.barras} /> : !resumo?.divulgacoes.length ?
+          </> : <EsqueletoGrafico />}>
+          {!funil ? <EsqueletoGrafico /> : !resumo?.divulgacoes.length ?
             <p className={estilos.vazio}>As origens aparecem com o primeiro pedido do período.</p> : <>
             <p className={estilos.tituloOrigens}>Entradas confirmadas por origem</p>
             <div className={estilos.origens}>
@@ -231,7 +248,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
                   <span>{origem.nome}</span>
                   <span><b><NumeroAnimado valor={origem.entradasConfirmadas} reduzirMovimento={Boolean(menosMovimento)} /></b> de{" "}
                     <NumeroAnimado valor={origem.pedidos} reduzirMovimento={Boolean(menosMovimento)} /> {origem.pedidos === 1 ? "pedido" : "pedidos"}</span>
-                  <BarraOrigem fracao={origem.entradasConfirmadas / Math.max(1, resumo.escala?.entradasPorOrigem ?? resumo.divulgacoes[0].entradasConfirmadas)}
+                  <BarraOrigem fracao={origem.entradasConfirmadas / Math.max(1, origem.pedidos)}
                     reduzirMovimento={Boolean(menosMovimento)} />
                 </motion.div>)}
               </AnimatePresence>
@@ -239,5 +256,6 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
         </AbasResultados>
       </section>
     </Card>
-  </div>
+    </div>}
+  </section>
 }

@@ -17,7 +17,7 @@ export function EntradaLayout({ children, fila }: Readonly<{ children: ReactNode
           )}<span className="ponto">.</span></span>
         </div>
         <div className="cartaz-foto">
-          <Image src={cartaz.foto} alt={cartaz.descricaoFoto}
+          <Image src={cartaz.foto} alt={cartaz.descricaoFoto} placeholder="blur"
             fill sizes="(max-width: 660px) 46vw, (max-width: 780px) 300px, (max-width: 1280px) 46vw, 580px" />
         </div>
         <div className="cartaz-legenda">

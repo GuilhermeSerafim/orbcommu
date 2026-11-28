@@ -40,3 +40,27 @@ test("isola a leitura entre sessões", async ({ browser, page }) => {
     await contas.limpar()
   }
 })
+
+test("mostra que a autenticação está em andamento antes de abrir a fila", async ({ page }) => {
+  const contas = await criarOperadores()
+  const resposta = Promise.withResolvers<void>()
+  try {
+    await page.route("**/entrar", async rota => {
+      const requisicao = rota.request()
+      if (requisicao.method() === "POST" && requisicao.headers()["next-action"]) await resposta.promise
+      await rota.continue()
+    })
+    try {
+      await fazerLogin(page, contas.primeira)
+      const envio = page.getByRole("button", { name: "Entrando…" })
+      await expect(envio).toBeDisabled()
+      await expect(envio.locator('img[src="/icon.svg"]')).toHaveCount(1)
+    } finally {
+      resposta.resolve()
+    }
+    await expect(page.getByRole("heading", { name: "Fila de entrada" })).toBeVisible()
+  } finally {
+    await page.close()
+    await contas.limpar()
+  }
+})

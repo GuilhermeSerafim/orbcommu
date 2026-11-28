@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Inbox, ListFilter, Search } fro
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { FiltroFila, ItemFila, PaginaFila } from "../../lib/fila"
 import { SeloSituacao } from "./selo-situacao"
 import { HistoricoPedido } from "./historico-pedido"
@@ -16,6 +17,23 @@ const horario = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle
 
 function temAcoes(item: ItemFila) {
   return ["Para analisar", "Aguardando vaga", "Chamada iniciada", "Convite enviado", "A conferir"].includes(item.situacao) && !item.encerradoEm
+}
+
+function EsqueletoPedidos({ tamanho }: { tamanho: FiltroFila["tamanho"] }) {
+  return <ul className="pedidos" aria-hidden="true">
+    {Array.from({ length: tamanho }, (_, indice) => <li key={indice} data-esqueleto-pedido aria-hidden="true">
+      <div className="pessoa">
+        <Skeleton className="esqueleto-nome" />
+        <Skeleton className="esqueleto-detalhe" />
+      </div>
+      <div className="origem">
+        <Skeleton className="esqueleto-detalhe" />
+        <Skeleton className="esqueleto-detalhe" />
+      </div>
+      <div className="estado-pedido"><Skeleton className="esqueleto-situacao" /></div>
+      <Skeleton className="abrir-historico" />
+    </li>)}
+  </ul>
 }
 
 export default function Listagem({ podeOperar, situacoes, api = "/api/fila", configuracao }: {
@@ -126,12 +144,15 @@ export default function Listagem({ podeOperar, situacoes, api = "/api/fila", con
         </select><ChevronDown aria-hidden="true" size={16} /></div>
       </div>
     </div>
-    {!resposta && <p className="lista-estado" role="status">Carregando pedidos…</p>}
+    <p className="sr-only" role="status">{!resposta && "Carregando pedidos…"}</p>
+    <div aria-busy={!resposta}>
+    {(!resposta || Boolean(dados?.total)) &&
+      <div className="lista-colunas" aria-hidden="true"><span>Participante</span><span>Origem e recebimento</span><span>Situação</span></div>}
+    {!resposta && <EsqueletoPedidos tamanho={filtro.tamanho} />}
     {resposta?.erro && <div className="lista-estado" role="alert"><p>{resposta.erro}</p>
       <Button variant="outline" onClick={() => setFiltro({ ...filtro })}>Tentar novamente</Button></div>}
     {dados && <>
-      {dados.total > 0 ? <>
-        <div className="lista-colunas" aria-hidden="true"><span>Participante</span><span>Origem e recebimento</span><span>Situação</span></div>
+      {dados.total > 0 ?
         <ul aria-label="Pedidos em ordem de chegada" className="pedidos">{dados.itens.map(item => <li key={item.id} data-pedido-id={item.id} data-situacao={item.situacao}>
           <div className="pessoa"><strong>{item.nome}</strong><span>{item.telefone.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "+55 ($1) $2-$3")}</span>
             {item.motivacao && <p className="motivacao">{item.motivacao}</p>}</div>
@@ -145,12 +166,13 @@ export default function Listagem({ podeOperar, situacoes, api = "/api/fila", con
             && <AcoesDoPedido id={item.id} situacao={item.situacao} reservaId={item.reservaId} atualizar={atualizar}
               prepararAba={abaWhatsApp.preparar} aoIniciarChamada={() => manterChamadaNaPagina(item.id)} />}
         </li>)}</ul>
-      </> : <div className="lista-estado">
+      : <div className="lista-estado">
         {filtro.busca || filtro.situacao !== "Todos" ? <ListFilter aria-hidden="true" /> : <Inbox aria-hidden="true" />}
         <strong>Nenhum pedido encontrado.</strong>
         <p>{filtro.busca || filtro.situacao !== "Todos" ? "Tente outro nome ou WhatsApp, ou altere a situação." : "Os pedidos enviados pelo formulário aparecerão aqui."}</p>
       </div>}
     </>}
+    </div>
     <nav className="paginacao" aria-label="Paginação da fila">
       <label htmlFor="tamanho">Pessoas por página</label><div className="selecao"><select id="tamanho" value={filtro.tamanho} onChange={e => alterar({ tamanho: Number(e.target.value) as FiltroFila["tamanho"] })}>
         <option>5</option><option>10</option><option>20</option>

@@ -37,8 +37,8 @@ function Movimentacoes({ item }: { item: ItemFila }) {
 export function HistoricoPedido({ item }: { item: ItemFila }) {
   return <Dialog>
     <DialogTrigger asChild>
-      <Button type="button" variant="ghost" size="sm" className="abrir-historico" aria-label={`Histórico de ${item.nome}`}>
-        <History aria-hidden="true" />Histórico
+      <Button type="button" variant="ghost" size="icon" className="abrir-historico" aria-label={`Histórico de ${item.nome}`}>
+        <History aria-hidden="true" />
       </Button>
     </DialogTrigger>
     <DialogContent className="historico-pedido">
