@@ -1,5 +1,6 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { CircleX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { IndicadorEspera } from "@/components/ui/indicador-espera"
 import type { AcaoPedido, ResultadoAcao } from "../../lib/operacao"
@@ -87,8 +88,8 @@ export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atual
     }
   }
 
-  function botaoAcao(acao: AcaoPedido, rotulo: string, variant?: "outline" | "ghost") {
-    return <Button variant={variant} type="button" aria-disabled={pendente !== null} onClick={e => void agir(acao, e.currentTarget)}>
+  function botaoAcao(acao: AcaoPedido, rotulo: ReactNode, variant?: "outline" | "ghost", className?: string) {
+    return <Button variant={variant} className={className} type="button" aria-disabled={pendente !== null} onClick={e => void agir(acao, e.currentTarget)}>
       {pendente === acao ? <>{rotulosPendentes[acao]} <IndicadorEspera /></> : rotulo}
     </Button>
   }
@@ -97,7 +98,8 @@ export function AcoesDoPedido({ id, situacao, reservaId, aoIniciarChamada, atual
     {situacao === "Para analisar" && <>
       {botaoAcao("conversar", "Conversar no WhatsApp", "outline")}
       {botaoAcao("aprovar", "Aprovar")}
-      {botaoAcao("encerrar", "Encerrar pedido", "ghost")}
+      {botaoAcao("encerrar", <><CircleX aria-hidden="true" />Encerrar pedido</>, "outline",
+        "encerrar-pedido border-destructive bg-white text-destructive hover:bg-destructive/10 hover:text-destructive")}
     </>}
     {situacao === "Aguardando vaga" && botaoAcao("chamar", "Chamar")}
     {situacao === "Chamada iniciada" && <>
