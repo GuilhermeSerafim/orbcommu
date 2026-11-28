@@ -14,8 +14,7 @@ const links = {
   Dúvidas: "duvidas",
 }
 
-const chamadaDemonstracao = "Entrar na fila da demonstração"
-const notaEdicao = "Ao enviar, você entra na fila da demonstração e registra seu interesse por edição, sem agendar uma data nem contratar o serviço."
+const acessoFree = { name: "Acessar o Free", exact: true }
 
 test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -27,8 +26,13 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   const destinos = page.locator(percurso.map(id => `#${id}`).join(", "))
   expect(await destinos.evaluateAll(elementos => elementos.map(elemento => elemento.id))).toEqual(percurso)
   const chamadaFinal = page.locator('section[aria-labelledby="titulo-chamada-final"]')
-  await expect(chamadaFinal.getByRole("button", { name: chamadaDemonstracao, exact: true })).toBeVisible()
-  await expect(chamadaFinal.getByRole("link")).toHaveCount(0)
+  const abertura = page.getByRole("region", { name: /Organize inscrições e filas de espera/ })
+  for (const regiao of [abertura, chamadaFinal]) {
+    const acesso = regiao.getByRole("link", acessoFree)
+    await expect(acesso).toBeVisible()
+    await expect(acesso).toHaveAttribute("href", "/entrar")
+  }
+  await expect(chamadaFinal.getByRole("link", { name: "Comparar planos", exact: true })).toHaveAttribute("href", "#planos")
 
   const entender = page.locator("#inicio").getByRole("link", { name: "Ver como funciona", exact: true })
   await expect(entender).toHaveAttribute("href", "#como-funciona")
@@ -44,15 +48,45 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
     await expect(page.locator(`#${id}`)).toBeInViewport()
   }
 
-  await expect(page.getByText("Sob consulta", { exact: true })).toBeVisible()
+  const planos = page.getByRole("region", { name: "Compare os planos", exact: true })
+  await expect(planos.getByRole("heading", { level: 2 })).toHaveText("Compare os planos")
+  await expect(planos.getByRole("article")).toHaveCount(3)
+  await expect(planos.getByRole("radio")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Tenho interesse nesta edição", exact: true })).toHaveCount(0)
+  for (const [nome, preco] of [["Free", 0], ["Pro", 79], ["Premium", 249]] as const) {
+    const plano = planos.getByRole("article", { name: nome, exact: true })
+    await expect(plano).toContainText(new RegExp(`R\\$\\s*${preco}\\s*/\\s*mês`))
+    if (nome === "Free") {
+      await expect(plano.getByRole("link", acessoFree)).toHaveAttribute("href", "/entrar")
+    } else {
+      await expect(plano.getByRole("button", { name: `Entrar na fila do ${nome}`, exact: true })).toBeVisible()
+    }
+  }
+  const pro = planos.getByRole("article", { name: "Pro", exact: true })
+  await expect(pro).toContainText("O OrbCommu envia os convites")
+  await expect(pro).toContainText("Se o convite vencer, a fila chama a próxima pessoa.")
+  await expect(pro).toContainText(/lembretes?/i)
+  await expect(pro).not.toContainText(/\b(?:IA|Orb)\b|inteligência artificial/i)
+  const cartaoPremium = planos.getByRole("article", { name: "Premium", exact: true })
+  await expect(cartaoPremium).toContainText(/\bOrb\b/)
+  await expect(cartaoPremium).toContainText(/agente/i)
+  await expect(cartaoPremium).toContainText(/autônomo/i)
+  await expect(cartaoPremium).toContainText(/\bIA\b|inteligência artificial/i)
+  await expect(cartaoPremium.getByText("Gerencie eventos e filas pelo WhatsApp", { exact: true })).toBeVisible()
+  await expect(cartaoPremium).toContainText(/QR Code/i)
+  await expect(cartaoPremium).toContainText("Google Calendar")
+  await expect(cartaoPremium.getByRole("listitem")).toHaveCount(3)
+  await expect(cartaoPremium).not.toContainText(/engajamento/i)
+
   const faq = page.locator("#duvidas")
+  const perguntaSobreOrb = "O que posso pedir ao Orb pelo WhatsApp?"
+  const perguntaSobreGrupos = "Posso usar um grupo de WhatsApp que já existe?"
   const perguntas = [
-    "Serve para um workshop de 20 vagas?",
-    "Quem decide quem recebe o convite?",
-    "E se o grupo já estiver lotado?",
-    "Como sei qual divulgação trouxe cliques?",
-    "Quanto custa uma edição?",
-    "Quando vou ver a demonstração?",
+    "Como descubro qual divulgação trouxe mais inscrições?",
+    "Qual é a diferença entre Free, Pro e Premium?",
+    perguntaSobreOrb,
+    perguntaSobreGrupos,
+    "Como solicito acesso ao Pro ou ao Premium?",
   ]
   await expect(faq.getByRole("button")).toHaveCount(perguntas.length)
   await expect(faq.getByRole("region")).toHaveCount(0)
@@ -71,6 +105,14 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
     await expect(resposta).toContainText(/\S/)
   }
   await expect(faq.getByRole("region")).toHaveCount(perguntas.length)
+  const exemplo = faq.getByRole("region", { name: perguntaSobreOrb, exact: true })
+  await expect(exemplo).toContainText(/cri[ae].*workshop/i)
+  await expect(exemplo).toContainText(/QR/i)
+  await expect(exemplo).toContainText(/Google Calendar|agenda/i)
+  const grupos = faq.getByRole("region", { name: perguntaSobreGrupos, exact: true })
+  await expect(grupos).toContainText(/conta.*comercial.*oficial/i)
+  await expect(grupos).toContainText(/convite/i)
+  await expect(grupos).toContainText(/ped(?:e|ido).*entr|solicit.*entr/i)
   await page.keyboard.press("ArrowUp")
   const nomeParaFechar = perguntas[perguntas.length - 2]
   const perguntaParaFechar = faq.getByRole("button", { name: nomeParaFechar, exact: true })
@@ -81,31 +123,28 @@ test("todos os caminhos levam ao destino indicado", async ({ page, caso }) => {
   await expect(faq.getByRole("region")).toHaveCount(perguntas.length - 1)
 
   const dialogo = page.getByRole("dialog")
-  const demonstracoes = page.getByRole("button", { name: chamadaDemonstracao, exact: true })
-  await expect(demonstracoes).toHaveCount(4)
-  for (const botao of await demonstracoes.all()) {
+  for (const nome of ["Pro", "Premium"]) {
+    const botao = planos.getByRole("button", { name: `Entrar na fila do ${nome}`, exact: true })
     await botao.click()
-    await expect(dialogo.getByRole("heading", { name: "Fila da demonstração", exact: true })).toBeVisible()
-    await expect(dialogo.getByText(notaEdicao, { exact: true })).toHaveCount(0)
+    await expect(dialogo).toHaveAccessibleName(`Fila de acesso ao ${nome}`)
     await page.keyboard.press("Escape")
     await expect(botao).toBeFocused()
   }
 
-  const edicao = page.getByRole("button", { name: "Tenho interesse nesta edição", exact: true })
-  await edicao.click()
-  await expect(dialogo.getByRole("heading", { name: "Interesse por edição", exact: true })).toBeVisible()
-  await expect(dialogo.getByText(notaEdicao, { exact: true })).toBeVisible()
+  const premium = planos.getByRole("article", { name: "Premium", exact: true })
+  const abrirPremium = premium.getByRole("button", { name: "Entrar na fila do Premium", exact: true })
+  await abrirPremium.click()
   await dialogo.getByRole("textbox", { name: "E-mail" }).fill(caso.email)
   await dialogo.getByRole("button", { name: "Entrar na fila" }).click()
-  await expect(dialogo.getByText("Você entrou na fila da demonstração do OrbCommu. Agora é só aguardar.")).toBeVisible()
-  expect((await caso.linhas()).map(linha => linha.interesse)).toEqual(["edicao"])
+  await expect(dialogo.getByText("Você está na fila do Premium.", { exact: true })).toBeVisible()
+  expect(await caso.linhasPlanos()).toMatchObject([{ canal: "email", contato: caso.email, plano: "premium" }])
   await dialogo.getByRole("button", { name: "Voltar à página" }).click()
-  await expect(edicao).toBeFocused()
+  await expect(abrirPremium).toBeFocused()
 
   await page.locator("#inicio header").getByRole("link", { name: "OrbCommu", exact: true }).click()
   expect(new URL(page.url()).hash).toBe("#inicio")
-  await cabecalho.getByRole("link", { name: "Entrar como equipe" }).click()
-  await expect(page).toHaveURL(/\/entrar$/)
+  await planos.getByRole("link", acessoFree).click()
+  await page.waitForURL(/\/entrar$/)
 })
 
 test("rodapé credita Guiler e apresenta os direitos reservados", async ({ page }) => {
@@ -185,7 +224,8 @@ test("reabrir imediatamente mantém o novo formulário quando o envio anterior t
   }, { times: 1 })
 
   await page.goto("/organizadores")
-  const inicial = page.getByRole("button", { name: chamadaDemonstracao, exact: true }).first()
+  const premium = await page.getByRole("button", { name: "Entrar na fila do Premium", exact: true }).elementHandle()
+  const inicial = page.getByRole("button", { name: "Entrar na fila do Pro", exact: true })
   await inicial.click()
   const dialogo = page.getByRole("dialog")
   await dialogo.getByRole("textbox", { name: "E-mail" }).fill(caso.email)
@@ -194,8 +234,9 @@ test("reabrir imediatamente mantém o novo formulário quando o envio anterior t
 
   try {
     // A nova abertura acontece antes de o navegador entregar o evento close anterior.
-    await inicial.evaluate((botao: HTMLButtonElement) => {
+    await premium.evaluate(botao => {
       document.querySelector("dialog")!.close()
+      if (!(botao instanceof HTMLButtonElement)) throw new Error("A fila do Premium precisa abrir por um botão.")
       botao.click()
     })
     await expect(dialogo).toBeVisible()
@@ -206,7 +247,7 @@ test("reabrir imediatamente mantém o novo formulário quando o envio anterior t
     liberarResposta()
     await tentativaDeEntrega
     await expect(novoContato).toHaveValue(`novo-${caso.email}`)
-    await expect(dialogo.getByRole("heading", { name: "Fila da demonstração", exact: true })).toBeVisible()
+    await expect(dialogo).toHaveAccessibleName("Fila de acesso ao Premium")
   } finally {
     liberarResposta()
   }

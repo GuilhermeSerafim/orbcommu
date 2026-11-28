@@ -9,20 +9,23 @@ import { Label } from "@/components/ui/label"
 import type { Inscricao } from "@/lib/demonstracao"
 import estilos from "./landing.module.css"
 
-type Interesse = Inscricao["interesse"]
-type Abertura = { interesse: Interesse; disparador: HTMLButtonElement }
-type Sessao = Abertura & { id: number }
 const rotuloPendente = "Enviando…"
+const interesses = { Pro: "pro", Premium: "premium" } as const
+type Plano = keyof typeof interesses
+type Sessao = { disparador: HTMLButtonElement; id: number; plano: Plano }
 
-const AbrirInscricao = createContext<((abertura: Abertura) => void) | null>(null)
+const AbrirInscricao = createContext<((plano: Plano, disparador: HTMLButtonElement) => void) | null | undefined>(undefined)
 
 export function InscricaoProvider({ children }: { children: ReactNode }) {
+  const [interativo, habilitar] = useState(false)
   const [abertura, definirAbertura] = useState<Sessao | null>(null)
   const sessaoAtual = useRef<Sessao | null>(null)
   const sequencia = useRef(0)
   const dialogo = useRef<HTMLDialogElement>(null)
   const voltar = useRef<HTMLButtonElement>(null)
   const [confirmado, confirmar] = useState(false)
+
+  useEffect(() => habilitar(true), [])
 
   useLayoutEffect(() => {
     if (abertura && !dialogo.current?.open) dialogo.current?.showModal()
@@ -36,8 +39,8 @@ export function InscricaoProvider({ children }: { children: ReactNode }) {
     dialogo.current?.close()
   }
 
-  function abrir(dados: Abertura) {
-    const sessao = { ...dados, id: ++sequencia.current }
+  function abrir(plano: Plano, disparador: HTMLButtonElement) {
+    const sessao = { plano, disparador, id: ++sequencia.current }
     sessaoAtual.current = sessao
     confirmar(false)
     definirAbertura(sessao)
@@ -57,26 +60,26 @@ export function InscricaoProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AbrirInscricao.Provider value={abrir}>
+    <AbrirInscricao.Provider value={interativo ? abrir : null}>
       {children}
       <dialog ref={dialogo} className={estilos.dialogo} aria-labelledby="inscricao-titulo" onClose={aoFechar}>
         <header className={estilos.cabecalhoDialogo}>
           <h2 id="inscricao-titulo">
-            {confirmado ? "Inscrição confirmada" : abertura?.interesse === "edicao" ? "Interesse por edição" : "Fila da demonstração"}
+            {confirmado ? "Solicitação recebida" : abertura && `Fila de acesso ao ${abertura.plano}`}
           </h2>
           <Button type="button" variant="ghost" size="icon" className={estilos.fechar} aria-label="Fechar" onClick={fechar}>
             ×
           </Button>
         </header>
         <div role="status">
-          {confirmado && <p className={estilos.textoDialogo}>Você entrou na fila da demonstração do OrbCommu. Agora é só aguardar.</p>}
+          {confirmado && abertura && <p className={estilos.textoDialogo}>Você está na fila do {abertura.plano}.</p>}
         </div>
         {confirmado ? (
           <Button ref={voltar} type="button" className={estilos.acaoDialogo} onClick={fechar}>
             Voltar à página
           </Button>
         ) : abertura && (
-          <Formulario key={abertura.id} interesse={abertura.interesse} aoConfirmar={() => {
+          <Formulario key={abertura.id} plano={abertura.plano} aoConfirmar={() => {
             if (sessaoAtual.current === abertura && dialogo.current?.open) confirmar(true)
           }} />
         )}
@@ -85,24 +88,24 @@ export function InscricaoProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function BotaoDemonstracao({ interesse = "demonstracao" }: { interesse?: Interesse }) {
+export function BotaoSolicitarAcesso({ plano }: { plano: Plano }) {
   const abrir = useContext(AbrirInscricao)
-  if (!abrir) throw new Error("BotaoDemonstracao requer InscricaoProvider")
+  if (abrir === undefined) throw new Error("BotaoSolicitarAcesso requer InscricaoProvider")
 
   return (
     <Button
       type="button"
-      className={estilos.botaoDemonstracao}
+      className={estilos.botaoPlano}
       aria-haspopup="dialog"
-      onClick={evento => abrir({ interesse, disparador: evento.currentTarget })}
+      disabled={!abrir}
+      onClick={evento => abrir?.(plano, evento.currentTarget)}
     >
-      {interesse === "edicao" ? "Tenho interesse nesta edição" : "Entrar na fila da demonstração"}
-      <span aria-hidden="true">↗</span>
+      Entrar na fila do {plano} <span aria-hidden="true">→</span>
     </Button>
   )
 }
 
-function Formulario({ interesse, aoConfirmar }: { interesse: Interesse; aoConfirmar: () => void }) {
+function Formulario({ plano, aoConfirmar }: { plano: Plano; aoConfirmar: () => void }) {
   const [canal, escolherCanal] = useState<Inscricao["canal"]>("email")
   const [contato, preencherContato] = useState("")
   const [erro, informarErro] = useState<"contato" | "envio" | null>(null)
@@ -132,7 +135,7 @@ function Formulario({ interesse, aoConfirmar }: { interesse: Interesse; aoConfir
       const resposta = await fetch("/api/demonstracao", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ canal, contato, interesse } satisfies Inscricao),
+        body: JSON.stringify({ canal, contato, interesse: interesses[plano] } satisfies Inscricao),
         signal: envio.signal,
       })
       if (resposta.status === 422) {
@@ -155,11 +158,7 @@ function Formulario({ interesse, aoConfirmar }: { interesse: Interesse; aoConfir
 
   return (
     <>
-      <p className={estilos.textoDialogo}>
-        {interesse === "edicao"
-          ? "Ao enviar, você entra na fila da demonstração e registra seu interesse por edição, sem agendar uma data nem contratar o serviço."
-          : "Deixe um contato para entrar na fila da demonstração."}
-      </p>
+      <p className={estilos.textoDialogo}>Deixe seu e-mail ou WhatsApp para entrar na lista de espera do {plano}. A inscrição é gratuita.</p>
       <form onSubmit={enviar} noValidate>
         <fieldset className={estilos.canais} disabled={pendente}>
           <legend>Como prefere ser contatado?</legend>

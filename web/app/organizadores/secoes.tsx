@@ -1,5 +1,6 @@
-import { BotaoDemonstracao } from "./inscricao"
+import { AcessoFree } from "./acesso-free"
 import { AcordeaoDuvidas } from "./acordeao-duvidas"
+import { Planos } from "./planos"
 import { PlusIcon } from "lucide-react"
 import estilos from "./landing.module.css"
 
@@ -18,12 +19,11 @@ const etapas = [
 ]
 
 const perguntas = [
-  ["Serve para um workshop de 20 vagas?", "Se a sua equipe recebe pedidos e chama participantes quando abre vaga, esse é o fluxo que você pode conhecer na demonstração. O piloto acompanha a entrada nos grupos da comunidade parceira."],
-  ["Quem decide quem recebe o convite?", "Sua equipe. Os pedidos chegam em ordem, e vocês analisam, aprovam e chamam cada pessoa pelo WhatsApp."],
-  ["E se o grupo já estiver lotado?", "O pedido aprovado continua na fila. Quando houver espaço, a equipe pode convidar a próxima pessoa e conferir a entrada."],
-  ["Como sei qual divulgação trouxe cliques?", "Cada canal pode ter um link identificado ou um QR. Quando alguém abre esse link, o clique fica associado à divulgação de origem."],
-  ["Quanto custa uma edição?", "O valor é sob consulta. A proposta reúne uma campanha com a comunidade parceira e um resumo de cliques, pedidos e entradas confirmadas."],
-  ["Quando vou ver a demonstração?", "Ao enviar seu e-mail ou WhatsApp, você recebe a confirmação na tela e aguarda na fila. A inscrição não marca uma data."],
+  ["Como descubro qual divulgação trouxe mais inscrições?", "Use um link de divulgação para cada canal. No painel, cada divulgação mostra quantas vezes o formulário foi aberto, quantas pessoas pediram para entrar e quantas tiveram a entrada confirmada. O QR Code e o link da mesma divulgação contam juntos."],
+  ["Qual é a diferença entre Free, Pro e Premium?", "No Free, sua equipe analisa os pedidos e envia cada convite. O Pro automatiza os convites e lembretes conforme as regras da equipe. O Premium inclui o Pro e acrescenta o Orb, que recebe comandos pelo WhatsApp. A mensalidade dos planos pagos é por organização."],
+  ["O que posso pedir ao Orb pelo WhatsApp?", "No Premium, você pode pedir “Orb, crie o workshop de sábado com 20 vagas e me mande o QR Code de inscrição”. Se a equipe conectar o Google Calendar, o Orb também pode atualizar o horário na agenda. Durante as inscrições, você pode pedir que ele chame os próximos aprovados."],
+  ["Posso usar um grupo de WhatsApp que já existe?", "Sim. Sua equipe pode usar o link de convite do grupo atual. A pessoa recebe o link e escolhe entrar. No Premium, o Orb também pode criar grupos de até 8 participantes e aprovar pedidos de entrada quando a equipe usa uma conta comercial oficial elegível na plataforma do WhatsApp."],
+  ["Como solicito acesso ao Pro ou ao Premium?", "Escolha o plano em “Compare os planos” e deixe seu e-mail ou WhatsApp. A confirmação aparece na tela. Entrar na lista de espera é gratuito e não inicia uma assinatura."],
 ] as const
 
 export function ComoFunciona() {
@@ -52,32 +52,7 @@ export function ComoFunciona() {
 export function Fechamento() {
   return (
     <div className={estilos.fechamento}>
-      <section id="planos" className={estilos.planos} aria-labelledby="titulo-planos">
-        <div className={estilos.larguraFechamento}>
-          <h2 id="titulo-planos">Compare os planos</h2>
-          <p className={estilos.introducaoPlanos}>Entre na fila para conhecer a operação. Se já tem um evento em vista, você também pode registrar interesse em uma edição.</p>
-          <div className={estilos.opcoesPlanos}>
-            <article>
-              <h3>Demonstração</h3>
-              <p>Conheça a fila pela perspectiva de quem organiza. Veja como um pedido chega, como a equipe convida e quando a entrada aparece como confirmada.</p>
-              <dl>
-                <div><dt>Disponibilidade</dt><dd>Lista de espera</dd></div>
-                <div><dt>Para solicitar</dt><dd>E-mail ou WhatsApp</dd></div>
-              </dl>
-              <BotaoDemonstracao />
-            </article>
-            <article>
-              <h3>Por edição</h3>
-              <p>Divulgue uma edição com a comunidade parceira. Use os totais de cliques, pedidos e entradas confirmadas para planejar a próxima divulgação.</p>
-              <dl>
-                <div><dt>Investimento</dt><dd>Sob consulta</dd></div>
-                <div><dt>Entrega</dt><dd>Campanha e resumo da edição</dd></div>
-              </dl>
-              <BotaoDemonstracao interesse="edicao" />
-            </article>
-          </div>
-        </div>
-      </section>
+      <Planos />
       <section id="duvidas" className={estilos.duvidas} aria-labelledby="titulo-duvidas">
         <div className={estilos.larguraFechamento}>
           <h2 id="titulo-duvidas">Dúvidas frequentes</h2>
@@ -95,9 +70,10 @@ export function Fechamento() {
       <section className={estilos.chamadaFinal} aria-labelledby="titulo-chamada-final">
         <div className={estilos.larguraFechamento}>
           <h2 id="titulo-chamada-final">Quem você vai chamar na próxima vaga?</h2>
-          <p>Veja como sua equipe pode cuidar da fila do próximo workshop ou evento. Deixe um e-mail ou WhatsApp para entrar na lista de espera da demonstração.</p>
+          <p>Acesse a fila no Free para enviar o próximo convite. Para automatizar os convites ou distribuir vagas entre turmas, escolha um plano pago e entre na lista de espera.</p>
           <div className={estilos.acoesFinais}>
-            <BotaoDemonstracao />
+            <AcessoFree />
+            <a href="#planos">Comparar planos</a>
           </div>
         </div>
       </section>

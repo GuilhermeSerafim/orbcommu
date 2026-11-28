@@ -1,9 +1,11 @@
 import { normalizarTelefone } from "./entrada"
 
+const interesses = ["demonstracao", "edicao", "free", "pro", "premium"] as const
+
 export type Inscricao = {
   canal: "email" | "whatsapp"
   contato: string
-  interesse: "demonstracao" | "edicao"
+  interesse: (typeof interesses)[number]
 }
 
 function normalizarEmail(valor: string): string | null {
@@ -23,9 +25,11 @@ function normalizarEmail(valor: string): string | null {
 
 export function validarInscricao(raw: unknown): Inscricao | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null
-  const { canal, contato, interesse } = raw as Record<string, unknown>
+  const entrada = raw as Record<string, unknown>
+  const { canal, contato } = entrada
   if (canal !== "email" && canal !== "whatsapp") return null
-  if (interesse !== "demonstracao" && interesse !== "edicao") return null
+  const interesse = interesses.find(opcao => opcao === entrada.interesse)
+  if (!interesse) return null
   if (typeof contato !== "string") return null
 
   const normalizado = canal === "email" ? normalizarEmail(contato) : normalizarTelefone(contato)

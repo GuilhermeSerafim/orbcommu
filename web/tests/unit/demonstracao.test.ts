@@ -14,6 +14,10 @@ it("valida e normaliza o canal escolhido", () => {
     .toEqual({ canal: "whatsapp", contato: "5511912345678", interesse: "demonstracao" })
 })
 
+it.each(["free", "pro", "premium"])("normaliza o contato e preserva o plano %s", interesse => {
+  expect(validarInscricao({ ...inscricao, interesse })).toEqual({ ...normalizada, interesse })
+})
+
 it.each([
   null,
   [],

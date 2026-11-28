@@ -3,7 +3,6 @@
 import { Menu, X } from "lucide-react"
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { SimboloOrbCommu } from "@/components/marca-orbcommu"
-import { BotaoDemonstracao } from "./inscricao"
 import estilos from "./landing.module.css"
 
 export function CabecalhoLanding({ navegacao }: { navegacao: ReactNode }) {
@@ -53,7 +52,6 @@ export function CabecalhoLanding({ navegacao }: { navegacao: ReactNode }) {
       <div id="menu-cabecalho" className={estilos.painelMenu} data-aberto={aberto}>
         {navegacao}
       </div>
-      <div className={estilos.acoesCabecalho}><BotaoDemonstracao /></div>
     </header>
   )
 }

@@ -17,7 +17,7 @@ for (const largura of [390, 1440]) {
     await expect(pergunta).toHaveCSS("font-family", texto)
     await expect(duvidas.getByRole("region").getByRole("paragraph")).toHaveCSS("font-family", texto)
 
-    await page.getByRole("button", { name: "Entrar na fila da demonstração", exact: true }).first().click()
+    await page.getByRole("button", { name: "Entrar na fila do Pro", exact: true }).click()
     const formulario = page.getByRole("dialog")
     await expect(formulario.getByRole("heading")).toHaveCSS("font-family", titulo)
     await expect(formulario.getByRole("textbox")).toHaveCSS("font-family", texto)

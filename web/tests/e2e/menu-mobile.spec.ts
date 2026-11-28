@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 const links = ["Como funciona", "Distribuição", "Relatórios", "Planos", "Dúvidas", "Entrar como equipe"]
-const demonstracao = { name: "Entrar na fila da demonstração", exact: true }
+const acesso = { name: "Acessar o Free", exact: true }
 
 for (const largura of [390, 900]) {
   test(`menu recolhido navega pelas seções e dá acesso à equipe em ${largura}px`, async ({ page }) => {
@@ -14,15 +14,10 @@ for (const largura of [390, 900]) {
     await expect(botao).toHaveAttribute("aria-controls", /^\S+$/)
     await expect(secoes).toBeHidden()
     const abertura = page.getByRole("region", { name: /Organize inscrições e filas de espera/ })
-    const chamada = abertura.getByRole("button", demonstracao)
-    await chamada.click()
-    await expect(page.getByRole("dialog", { name: "Fila da demonstração" })).toBeVisible()
-    await page.keyboard.press("Escape")
-    await expect(chamada).toBeFocused()
+    await expect(abertura.getByRole("link", acesso)).toHaveAttribute("href", "/entrar")
 
     await botao.press("Enter")
     await expect(botao).toHaveAttribute("aria-expanded", "true")
-    await expect(page.locator("#inicio header").getByRole("button", demonstracao)).toBeHidden()
     for (const nome of links) {
       await expect(secoes.getByRole("link", { name: nome, exact: true })).toBeVisible()
     }
@@ -54,12 +49,12 @@ for (const largura of [390, 900]) {
   })
 }
 
-test("fechar a demonstração preserva o foco de quem já voltou ao menu", async ({ page }) => {
+test("fechar a fila do Pro preserva o foco de quem já voltou ao menu", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  await page.locator("#inicio").getByRole("button", demonstracao).click()
+  await page.getByRole("button", { name: "Entrar na fila do Pro", exact: true }).click()
   const menu = page.getByRole("button", { name: "Menu", exact: true })
-  const dialogo = page.getByRole("dialog", { name: "Fila da demonstração" })
+  const dialogo = page.getByRole("dialog", { name: "Fila de acesso ao Pro" })
   await expect(dialogo).toBeVisible()
   // O navegador entrega o evento close depois de fechar o diálogo e liberar o teclado.
   await dialogo.evaluate((elemento: HTMLDialogElement) => new Promise<void>(resolve => {
@@ -77,7 +72,7 @@ for (const largura of [901, 1440]) {
     await page.setViewportSize({ width: largura, height: 900 })
     await page.goto("/")
     await expect(page.getByRole("button", { name: /\bmenu\b/i })).toBeHidden()
-    const chamada = page.locator("#inicio header").getByRole("button", demonstracao)
+    const chamada = page.locator("#inicio header").getByRole("link", { name: "Entrar como equipe", exact: true })
     await expect(chamada).toBeVisible()
     expect(await chamada.evaluate(botao => botao.getBoundingClientRect().right)).toBeLessThanOrEqual(largura)
     const secoes = page.getByRole("navigation", { name: "Seções", exact: true })
