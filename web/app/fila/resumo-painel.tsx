@@ -140,7 +140,7 @@ export default function ResumoPainel({ api, revisao, situacao, selecionar }: {
         <strong className={estilos.percentual} aria-hidden="true">
           {!funil ? <Skeleton className={estilos.esqueletoPercentual} /> : percentual == null ? "—" : <PercentualEntrada valor={percentual} reduzirMovimento={Boolean(menosMovimento)} />}
         </strong>
-        <p aria-live="polite" aria-atomic="true">{!funil ? <Skeleton className={estilos.esqueletoConversao} /> : !funil.recebidos ? "Nenhum pedido recebido no período." :
+        <p>{!funil ? <Skeleton className={estilos.esqueletoConversao} /> : !funil.recebidos ? "Nenhum pedido recebido no período." :
           <><b>{funil.entradasConfirmadas} de {funil.recebidos}</b> {funil.recebidos === 1 ? "pedido com entrada confirmada." : "pedidos com entrada confirmada."}
             <span className="sr-only"> {percentual}% em {resumo?.dias} dias.</span></>}</p>
       </section>

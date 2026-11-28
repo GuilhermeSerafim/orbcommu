@@ -235,6 +235,7 @@ test("mantém a leitura e a altura do gráfico ao trocar as abas e aguardar outr
     const posicaoLista = () => tituloLista.evaluate(el => el.getBoundingClientRect().top + window.scrollY)
     const alturaGrafico = () => grafico.evaluate(el => el.getBoundingClientRect().height)
     await expect(leitura).toContainText("25%")
+    await expect(leitura.locator('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]')).toHaveCount(0)
     await expect(painel.locator("dd")).toHaveText(["20", "11", "9", "5"])
     await page.evaluate(() => document.fonts.ready)
     const alturaInicial = await alturaGrafico()
@@ -248,7 +249,7 @@ test("mantém a leitura e a altura do gráfico ao trocar as abas e aguardar outr
     const requisicao = page.waitForRequest(req => req.url().endsWith("/api/fila/resumo?dias=30"))
     await grafico.getByRole("button", { name: "30 dias" }).click()
     await requisicao
-    await expect.soft(grafico.getByText("Exibindo 7 dias enquanto atualiza…")).toBeVisible({ timeout: 1000 })
+    await expect.soft(grafico.getByRole("status")).toHaveText("Exibindo 7 dias enquanto atualiza…", { timeout: 1000 })
     expect.soft(Math.abs(await alturaGrafico() - alturaInicial)).toBeLessThanOrEqual(1)
     expect.soft(Math.abs(await posicaoLista() - topoInicial)).toBeLessThanOrEqual(1)
     await expect.soft(leitura).toContainText("25%", { timeout: 1000 })
