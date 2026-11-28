@@ -30,6 +30,51 @@ test("o link público abre o formulário da comunidade", async ({ page }) => {
   await expect(page.locator('a[href="/entrar"]')).toHaveCount(0)
 })
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test(`o formulário continua disponível quando a foto demora e falha em ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    const requisicao = Promise.withResolvers<void>()
+    const resposta = Promise.withResolvers<void>()
+    await page.route(url =>
+      url.pathname === "/_next/image" &&
+      /^\/_next\/static\/media\/meetup\.[\w-]+\.jpg$/.test(url.searchParams.get("url") ?? ""),
+    async rota => {
+      requisicao.resolve()
+      await resposta.promise
+      await rota.abort()
+    }, { times: 1 })
+
+    const foto = page.getByRole("img", { name: /Microsoft Reactor/ })
+    const cartaz = page.locator(".cartaz-foto")
+    const nome = page.getByLabel("Como você quer ser chamado?")
+    let altura = 0
+    try {
+      await page.goto("/participar/meet-up-tech-sp", { waitUntil: "domcontentloaded" })
+      await requisicao.promise
+      altura = await cartaz.evaluate(el => el.getBoundingClientRect().height)
+      expect(altura).toBeGreaterThan(0)
+      await expect(foto).not.toHaveCSS("background-image", "none")
+      await nome.fill("Ana")
+      await foto.evaluate(el => {
+        el.addEventListener("error", () => el.setAttribute("data-foto-falhou", ""), { once: true })
+      })
+    } finally {
+      resposta.resolve()
+    }
+
+    await expect(foto).toHaveAttribute("data-foto-falhou", "")
+    await expect(foto).toHaveCSS("background-image", "none")
+    await expect(nome).toHaveValue("Ana")
+    await expect(nome).toBeEditable()
+    expect(await cartaz.evaluate(el => el.getBoundingClientRect().height)).toBe(altura)
+
+    await page.reload()
+    await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+    await expect(foto).toHaveCSS("background-image", "none")
+    expect(await cartaz.evaluate(el => el.getBoundingClientRect().height)).toBe(altura)
+  })
+}
+
 test("o pedido pelo link do evento registra a origem na fila da comunidade", async ({ page, caso }) => {
   await page.goto("/participar/meet-up-tech-sp?origem=workshop-ia-novembro")
   await page.getByLabel("Como você quer ser chamado?").fill(caso.pedido.nome)
