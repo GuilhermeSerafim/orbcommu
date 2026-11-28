@@ -1,4 +1,4 @@
-import { AcessoFree } from "./acesso-free"
+import { Button } from "@/components/ui/button"
 import { AcordeaoDuvidas } from "./acordeao-duvidas"
 import { Planos } from "./planos"
 import { PlusIcon } from "lucide-react"
@@ -71,10 +71,9 @@ export function Fechamento() {
         <div className={estilos.larguraFechamento}>
           <h2 id="titulo-chamada-final">Quem você vai chamar na próxima vaga?</h2>
           <p>Acesse a fila no Free para enviar o próximo convite. Para automatizar os convites ou distribuir vagas entre turmas, escolha um plano pago e entre na lista de espera.</p>
-          <div className={estilos.acoesFinais}>
-            <AcessoFree />
-            <a href="#planos">Comparar planos</a>
-          </div>
+          <Button asChild className={estilos.botaoPlano}>
+            <a href="#planos">Comparar planos <span aria-hidden="true">→</span></a>
+          </Button>
         </div>
       </section>
     </div>

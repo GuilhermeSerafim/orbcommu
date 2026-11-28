@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const links = ["Como funciona", "Distribuição", "Relatórios", "Planos", "Dúvidas", "Entrar como equipe"]
-const acesso = { name: "Acessar o Free", exact: true }
+const links = ["Como funciona", "Distribuição", "Relatórios", "Planos", "Dúvidas", "Entrar"]
 
 for (const largura of [390, 900]) {
   test(`menu recolhido navega pelas seções e dá acesso à equipe em ${largura}px`, async ({ page }) => {
@@ -14,7 +13,8 @@ for (const largura of [390, 900]) {
     await expect(botao).toHaveAttribute("aria-controls", /^\S+$/)
     await expect(secoes).toBeHidden()
     const abertura = page.getByRole("region", { name: /Organize inscrições e filas de espera/ })
-    await expect(abertura.getByRole("link", acesso)).toHaveAttribute("href", "/entrar")
+    await expect(abertura.getByRole("link", { name: "Ver como funciona", exact: true })).toBeVisible()
+    await expect(abertura.getByRole("link", { name: "Ver planos", exact: true })).toBeVisible()
 
     await botao.press("Enter")
     await expect(botao).toHaveAttribute("aria-expanded", "true")
@@ -44,7 +44,7 @@ for (const largura of [390, 900]) {
     await expect(secoes).toBeHidden()
 
     await botao.click()
-    await secoes.getByRole("link", { name: "Entrar como equipe", exact: true }).click()
+    await secoes.getByRole("link", { name: "Entrar", exact: true }).click()
     await expect(page).toHaveURL(/\/entrar$/)
   })
 }
@@ -72,7 +72,7 @@ for (const largura of [901, 1440]) {
     await page.setViewportSize({ width: largura, height: 900 })
     await page.goto("/")
     await expect(page.getByRole("button", { name: /\bmenu\b/i })).toBeHidden()
-    const chamada = page.locator("#inicio header").getByRole("link", { name: "Entrar como equipe", exact: true })
+    const chamada = page.locator("#inicio header").getByRole("link", { name: "Entrar", exact: true })
     await expect(chamada).toBeVisible()
     expect(await chamada.evaluate(botao => botao.getBoundingClientRect().right)).toBeLessThanOrEqual(largura)
     const secoes = page.getByRole("navigation", { name: "Seções", exact: true })
