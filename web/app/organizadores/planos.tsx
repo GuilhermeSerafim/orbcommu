@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+import { DicaWhatsApp } from "@/components/dica-whatsapp"
 import { BotaoSolicitarAcesso } from "./inscricao"
 import { AcessoFree } from "./acesso-free"
 import estilos from "./landing.module.css"
@@ -53,9 +54,12 @@ export function Planos() {
               <p className={estilos.precoPlano}><strong>R$ {mensalidade}</strong><span>/mês</span></p>
             </header>
             <p className={estilos.chamadaPlano}>{chamada}</p>
-            <ul className={estilos.recursosPlano}>
-              {recursos.map(recurso => <li key={recurso}><Check size={16} aria-hidden="true" />{recurso}</li>)}
-            </ul>
+            <div className={estilos.corpoPlano}>
+              <ul className={estilos.recursosPlano}>
+                {recursos.map(recurso => <li key={recurso}><Check size={16} aria-hidden="true" />{recurso}</li>)}
+              </ul>
+              {nome === "Free" && <DicaWhatsApp className={estilos.dicaWhatsApp} />}
+            </div>
             {nome === "Free" ? <AcessoFree /> : <BotaoSolicitarAcesso plano={nome} />}
           </article>
         })}
