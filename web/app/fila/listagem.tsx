@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, Inbox, ListFilter, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DicaWhatsApp } from "@/components/dica-whatsapp"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -123,7 +124,10 @@ export default function Listagem({ podeOperar, situacoes, api = "/api/fila", con
       tituloPedidos.current?.focus({ preventScroll: true })
       tituloPedidos.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
     }} />}
-    <div className="cabecalho-pedidos"><h2 tabIndex={-1} ref={tituloPedidos}>Pedidos da fila</h2>
+    <div className="cabecalho-pedidos"><div>
+      <h2 tabIndex={-1} ref={tituloPedidos}>Pedidos da fila</h2>
+      {podeOperar && !acessoRecusado && <DicaWhatsApp className="dica-whatsapp" />}
+    </div>
       {configuracao}</div>
     <section id="pedidos-da-fila" className="lista-painel" aria-label="Consulta de pedidos">
     {/* A aba externa tem como opener um quadro vazio sem permissão para executar scripts. */}
