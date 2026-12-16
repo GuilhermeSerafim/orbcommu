@@ -10,9 +10,9 @@ export function registrarPedido(pedido: PedidoValido): Promise<void> {
 
 export async function registrarPedidoNaFila(comunidade: string, origem: string, pedido: PedidoValido): Promise<void> {
   await getPool().query(
-    `insert into orbcommu.pedidos (comunidade, nome, telefone, motivacao, origem, situacao)
-     values ($1, $2, $3, $4, $5, 'Para analisar')
+    `insert into orbcommu.pedidos (comunidade, nome, telefone, motivacao, origem, perfil, situacao)
+     values ($1, $2, $3, $4, $5, $6, 'Para analisar')
      on conflict (comunidade, telefone) where encerrado_em is null do nothing`,
-    [comunidade, pedido.nome, pedido.telefone, pedido.motivacao, origem],
+    [comunidade, pedido.nome, pedido.telefone, pedido.motivacao, origem, pedido.perfil ?? null],
   )
 }

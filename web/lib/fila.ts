@@ -1,5 +1,6 @@
 import "server-only"
 import type { Acesso } from "./acesso"
+import type { Perfil } from "./entrada"
 import { getPool } from "./db"
 
 export const situacoesFila = ["Todos", "Para analisar", "Aguardando vaga", "Envio a confirmar", "Convite enviado", "A conferir", "Prazo encerrado", "Finalizados"] as const
@@ -15,6 +16,7 @@ export type ItemFila = {
   nome: string
   telefone: string
   motivacao: string | null
+  perfil?: Perfil | null
   origem: string
   situacao: string
   recebidoEm: string
@@ -39,7 +41,7 @@ export async function listarPedidos(operador: Extract<Acesso, { tipo: "operador"
   const digitos = /^[+()\d\s.-]+$/.test(busca) ? busca.replace(/\D/g, "") : ""
   const { rows } = await getPool().query<PaginaFila>(
     `with candidatos as (
-       select id, nome, telefone, motivacao, origem, case when prazo <= statement_timestamp() then 'A conferir' else situacao end as situacao, prazo, recebido_em, conversado_em, conversado_por_nome,
+       select id, nome, telefone, motivacao, perfil, origem, case when prazo <= statement_timestamp() then 'A conferir' else situacao end as situacao, prazo, recebido_em, conversado_em, conversado_por_nome,
               reserva_id, enviado_em, enviado_por_nome, aprovado_em, aprovado_por, aprovado_por_nome, encerrado_em, encerrado_por_nome
        from orbcommu.pedidos
        cross join lateral (select case when situacao = 'Convite enviado' and encerrado_em is null
@@ -53,7 +55,7 @@ export async function listarPedidos(operador: Extract<Acesso, { tipo: "operador"
                            or ($2 = 'Aguardando vaga' and situacao = 'Chamada iniciada' and encerrado_em is null and id = any($8::bigint[]))
                            or (situacao = $2 and (encerrado_em is null or $2 = 'Prazo encerrado')))
      ), pagina as (
-       select id::text, nome, telefone, motivacao, origem, situacao, recebido_em as "recebidoEm",
+       select id::text, nome, telefone, motivacao, perfil, origem, situacao, recebido_em as "recebidoEm",
               conversado_em as "conversadoEm", conversado_por_nome as "conversadoPorNome",
               reserva_id as "reservaId", enviado_em as "enviadoEm", enviado_por_nome as "enviadoPorNome",
               aprovado_em as "aprovadoEm", aprovado_por as "aprovadoPor", aprovado_por_nome as "aprovadoPorNome",

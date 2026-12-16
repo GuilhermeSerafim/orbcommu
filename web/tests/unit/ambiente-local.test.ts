@@ -5,7 +5,8 @@ import { join } from "node:path"
 import { parseEnv } from "node:util"
 import { expect, it } from "vitest"
 
-it("dois preparos preservam configurações extras, comentários e valores multilinha", () => {
+// Cada preparo inicia o Node para o script e para três comandos da CLI de teste.
+it("dois preparos preservam configurações extras, comentários e valores multilinha", { timeout: 30_000 }, () => {
   const root = mkdtempSync(join(tmpdir(), "orbcommu-preparo-"))
   try {
     const cliDir = join(root, "node_modules/supabase/dist")

@@ -24,6 +24,10 @@
 .esqueleto-detalhe { width: min(100%, 6rem); height: 14px; }
 .esqueleto-situacao { width: 6rem; height: 26px; border-radius: 100px; }
 .pessoa, .origem { display: grid; gap: 3px; }
+.abrir-perfil, .perfil-pedido a { display: inline-flex; align-items: center; gap: 6px; justify-self: start; cursor: pointer; font-size: 14px; font-weight: 650; color: var(--violeta); min-height: 36px; }
+.abrir-perfil:hover, .perfil-pedido a:hover { text-decoration: underline; }
+.perfil-pedido dt { font-weight: 650; margin-top: 16px; }
+.perfil-pedido dd { color: var(--cinza); }
 .pessoa strong { font: 700 19px/1.2 var(--titulo); letter-spacing: -.03em; }
 .pessoa span, .origem time, .motivacao { font-size: 14px; color: var(--cinza); }
 .pessoa span, .origem time, .paginacao [aria-live] { font-variant-numeric: tabular-nums; }

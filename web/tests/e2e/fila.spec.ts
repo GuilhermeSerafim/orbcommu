@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto"
 import { expect } from "@playwright/test"
 import { test } from "../support/playwright"
+import { preencherPerfil } from "../support/perfil"
 import { banco } from "../support/banco"
 import { criarOperadores, fazerLogin } from "../support/operadores"
 
@@ -371,8 +372,9 @@ test("compartilha o pedido entre dois operadores", async ({ browser, page }) => 
   try {
     for (const entrada of [nome, "Bea " + marcador]) {
       await page.goto("/participar/meet-up-tech-sp")
-      await page.getByLabel("Como você quer ser chamado?").fill(entrada)
+      await page.getByLabel("Nome completo").fill(entrada)
       await page.getByLabel("WhatsApp com DDD").fill(telefone)
+      await preencherPerfil(page)
       await page.getByRole("button", { name: "Enviar pedido" }).click()
       await expect(page.getByText("Recebemos seu pedido para entrar na Meet Up Tech SP.")).toBeVisible()
     }

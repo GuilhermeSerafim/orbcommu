@@ -4,6 +4,7 @@ import { EsperaLink } from "@/components/espera-link"
 import { redirect } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { hojeEmSaoPaulo } from "@/lib/periodo-divulgacao"
+import { obterRegras } from "@/lib/configuracao-formulario"
 import { acessoDivulgacoes } from "../acesso"
 import CriarDivulgacao from "./formulario"
 
@@ -13,6 +14,6 @@ export default async function Nova() {
   return <>
     <Link className="voltar-edicoes" href="/fila/divulgacoes"><ArrowLeft size={16} />Divulgações <EsperaLink /></Link>
     <header className="titulo-divulgacao"><h1>Nova divulgação</h1></header>
-    <CriarDivulgacao id={randomUUID()} hoje={hojeEmSaoPaulo()} />
+    <CriarDivulgacao id={randomUUID()} hoje={hojeEmSaoPaulo()} regras={await obterRegras(acesso.comunidade)} />
   </>
 }
