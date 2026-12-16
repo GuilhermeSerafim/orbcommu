@@ -6,15 +6,26 @@ import { meetUpTechSP } from "./filas-publicas"
 import sharp from "sharp"
 import { versaoCapa } from "./apresentacao-evento"
 
+function origemDaCapa(cabecalhos: Headers) {
+  const host = cabecalhos.get("host") ?? ""
+  if (host === "orbcommu.vercel.app" || host === "orbcommu.onrender.com") return "https://" + host
+
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+  if (local && !process.env.VERCEL && !process.env.RENDER) {
+    const protocolo = cabecalhos.get("x-forwarded-proto") === "http" ? "http" : "https"
+    return protocolo + "://" + host
+  }
+
+  const site = process.env.NEXT_PUBLIC_SITE_URL
+  if (site?.startsWith("https://")) return site
+  return "https://" + (process.env.VERCEL_URL || "orbcommu.vercel.app")
+}
+
 export async function metadadosFormulario(caminho: string, title: string, description: string,
   capa?: Buffer | null): Promise<Metadata> {
   const base = metadadosDeCompartilhamento({ caminho, titulo: title + " · OrbCommu", descricao: description, imagem: meetUpTechSP.imagemDePrevia })
   if (!capa) return base
-  const host = (await headers()).get("host") ?? ""
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
-  const publico = host === "orbcommu.vercel.app" || host === "orbcommu.onrender.com"
-  const origem = local ? "http://" + host : publico ? "https://" + host
-    : process.env.NEXT_PUBLIC_SITE_URL || "https://" + (process.env.VERCEL_URL || "orbcommu.vercel.app")
+  const origem = origemDaCapa(await headers())
   const imagem = caminho + "/capa?v=" + versaoCapa(capa)
   const images = [new URL(imagem, origem).href]
   return {

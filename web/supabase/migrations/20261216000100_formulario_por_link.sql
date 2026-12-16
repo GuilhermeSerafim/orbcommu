@@ -16,7 +16,8 @@ update orbcommu.divulgacoes d set campos = coalesce(
   else
     '{"linkedin":"oculto","situacoes":"oculto","atuacao":"oculto","instagram":"oculto","motivacao":"opcional"}'::jsonb
   end
-);
+)
+where d.campos is null;
 
 alter table orbcommu.divulgacoes alter column campos set not null;
 
