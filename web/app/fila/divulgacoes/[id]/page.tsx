@@ -7,6 +7,7 @@ import { mostrarDia } from "@/lib/periodo-divulgacao"
 import { acessoDivulgacoes } from "../acesso"
 import { Material, Encerramento } from "./material"
 import Resultados from "./resultados"
+import { EditarEvento } from "../campos-evento"
 
 export default async function Edicao({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const acesso = await acessoDivulgacoes()
@@ -19,6 +20,9 @@ export default async function Edicao({ params }: Readonly<{ params: Promise<{ id
     <header className="titulo-divulgacao"><div><span className={`estado-edicao ${edicao.estado}`}>{edicao.estado}</span>
       <h1>{edicao.nome}</h1><p className="periodo-edicao">{mostrarDia(edicao.inicio)} — {mostrarDia(edicao.fim)} · São Paulo</p></div></header>
     {edicao.estado !== "Encerrada" && <Material caminho={`/participar/${acesso.comunidade}/${id}`} id={id} />}
+    {acesso.perfil === "operacao" && edicao.estado !== "Encerrada" && <EditarEvento
+      id={id} nome={edicao.nome} descricao={edicao.descricao} dataEvento={edicao.dataEvento} cor={edicao.cor} regras={edicao.campos}
+      capa={edicao.capa ? "data:image/webp;base64," + edicao.capa.toString("base64") : undefined} />}
     <Resultados dados={resultado} />
     {acesso.perfil === "operacao" && edicao.estado !== "Encerrada" && <Encerramento id={id} />}
   </>

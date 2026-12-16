@@ -1,30 +1,32 @@
 import { notFound } from "next/navigation"
+import { cache } from "react"
 import { EntradaLayout } from "@/components/comunidade"
-import { metadadosDeCompartilhamento } from "@/lib/compartilhamento"
-import { buscarFilaPublica, filasPublicas, linkDeParticipacao } from "@/lib/filas-publicas"
+import { obterLinkUnico } from "@/lib/configuracao-formulario"
+import { metadadosFormulario } from "@/lib/compartilhar-formulario"
+import { buscarFilaPublica, linkDeParticipacao } from "@/lib/filas-publicas"
 import Formulario from "../../formulario"
 
 type Props = { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamic = "force-dynamic"
 
-export function generateStaticParams() {
-  return filasPublicas.map(({ slug }) => ({ slug }))
-}
+const carregar = cache(async (slug: string) => {
+  const fila = buscarFilaPublica(slug)
+  if (!fila) notFound()
+  const pagina = await obterLinkUnico(slug)
+  return { fila, pagina, titulo: pagina.titulo ?? fila.titulo }
+})
 
 export async function generateMetadata({ params }: Props) {
-  const fila = buscarFilaPublica((await params).slug)
-  if (!fila) notFound()
-  return metadadosDeCompartilhamento({
-    caminho: linkDeParticipacao(fila),
-    titulo: `${fila.titulo} · OrbCommu`,
-    descricao: `Envie seu pedido de entrada ${fila.destino}. A equipe da comunidade analisa o pedido e pode entrar em contato pelo WhatsApp.`,
-    imagem: fila.imagemDePrevia,
-  })
+  const { fila, pagina, titulo } = await carregar((await params).slug)
+  return metadadosFormulario(linkDeParticipacao(fila), titulo, pagina.descricao ?? fila.cartaz.categoria, pagina.capa)
 }
 
 export default async function Participar({ params }: Props) {
-  const fila = buscarFilaPublica((await params).slug)
-  if (!fila) notFound()
-  return <EntradaLayout fila={fila}><Formulario fila={{ slug: fila.slug, titulo: fila.titulo, destino: fila.destino }} /></EntradaLayout>
+  const { fila, pagina, titulo } = await carregar((await params).slug)
+  const capa = pagina.capa ? { src: "data:image/webp;base64," + pagina.capa.toString("base64"), alt: "Capa de " + titulo } : undefined
+  return <EntradaLayout fila={fila} cor={pagina.cor} capa={capa}>
+    <Formulario regras={pagina.campos} descricao={pagina.descricao}
+      fila={{ slug: fila.slug, titulo, destino: fila.destino }} />
+  </EntradaLayout>
 }

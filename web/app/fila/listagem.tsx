@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { FiltroFila, ItemFila, PaginaFila } from "../../lib/fila"
 import { SeloSituacao } from "./selo-situacao"
 import { HistoricoPedido } from "./historico-pedido"
+import PerfilPedido from "./perfil-pedido"
 import { AcoesDoPedido } from "./acoes-do-pedido"
 import { useAbaWhatsApp } from "./aba-whatsapp"
 import ResumoPainel from "./resumo-painel"
@@ -159,7 +160,8 @@ export default function Listagem({ podeOperar, situacoes, api = "/api/fila", con
       {dados.total > 0 ?
         <ul aria-label="Pedidos em ordem de chegada" className="pedidos">{dados.itens.map(item => <li key={item.id} data-pedido-id={item.id} data-situacao={item.situacao}>
           <div className="pessoa"><strong>{item.nome}</strong><span>{item.telefone.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "+55 ($1) $2-$3")}</span>
-            {item.motivacao && <p className="motivacao">{item.motivacao}</p>}</div>
+            {item.motivacao && <p className="motivacao">{item.motivacao}</p>}
+            {item.perfil && <PerfilPedido nome={item.nome} perfil={item.perfil} />}</div>
           <div className="origem"><span>{item.origem}</span><time dateTime={item.recebidoEm}>{horario.format(new Date(item.recebidoEm))}</time></div>
           <div className="estado-pedido"><SeloSituacao situacao={item.situacao} />
             {(item.situacao === "Convite enviado" || item.situacao === "Prazo encerrado") && item.enviadoPorNome &&

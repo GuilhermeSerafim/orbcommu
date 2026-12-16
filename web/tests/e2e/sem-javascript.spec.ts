@@ -16,10 +16,10 @@ test("explica como enviar sem expor o pedido na URL quando o JavaScript está de
   page.on("request", pedido => {
     if (pedido.isNavigationRequest()) navegacoes.push(pedido.url())
   })
-  await page.getByLabel("Como você quer ser chamado?").fill("Pessoa fictícia")
+  await page.getByLabel("Nome completo").fill("Pessoa fictícia")
   const telefone = page.getByLabel("WhatsApp com DDD")
   await telefone.fill("11900000000")
-  await page.getByLabel("O que você busca na Meet Up Tech SP?").fill("Motivação fictícia")
+  await page.getByLabel("LinkedIn").fill("linkedin.com/in/exemplo-teste")
   await telefone.press("Enter")
   await expect(page).toHaveURL(urlInicial)
   expect(navegacoes).toEqual([])

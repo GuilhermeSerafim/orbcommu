@@ -56,8 +56,29 @@ button:not(:disabled), select { cursor: pointer; }
 .formulario-area h1, .painel h1 { font: 750 clamp(36px, 4.1vw, 58px)/.99 var(--titulo); letter-spacing: -.065em; text-wrap: balance; }
 .introducao { font-size: 16px; margin-top: 15px; color: var(--cinza); max-width: 43ch; line-height: 1.55; }
 .nome-evento { color: var(--violeta); font-weight: 650; margin-bottom: 12px; overflow-wrap: anywhere; }
+.entrada-conteudo h1, .descricao-evento { overflow-wrap: anywhere; }
+.descricao-evento { white-space: pre-line; margin-top: 16px; }
+.capa-divulgacao { position: sticky; top: 24px; align-self: start; min-width: 0; }
+.capa-divulgacao img { display: block; width: 100%; max-height: calc(100svh - 48px); object-fit: contain; border-radius: 14px; }
+@media (max-width: 780px) {
+  .capa-divulgacao { position: relative; top: 0; }
+  .capa-divulgacao img { max-height: 56svh; }
+}
 .formulario { display: grid; gap: 20px; margin-top: 27px; }
 .campo { display: grid; gap: 7px; min-width: 0; }
+select[data-slot="input"] { padding-inline: 12px; min-width: 0; width: 100%; }
+.formulario-entrada { gap: 16px; }
+.situacoes-profissionais legend { font-size: 14px; font-weight: 650; }
+.situacoes-profissionais > small:first-of-type { color: var(--cinza); }
+.situacoes-profissionais > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.situacoes-profissionais label { min-height: 44px; cursor: pointer; background: var(--superficie); border-radius: 8px; border: 1px solid var(--linha); padding: 7px 10px; display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 1.25; }
+.situacoes-profissionais label:has(:checked) { color: var(--texto-opcao, #39307e); background: var(--lavanda); border-color: var(--foco); }
+.situacoes-profissionais label:focus-within { outline: 2px solid var(--foco); outline-offset: 2px; }
+.situacoes-profissionais input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--foco); }
+@media (max-width: 375px) { .situacoes-profissionais > div { grid-template-columns: 1fr; } }
+@media (min-width: 781px) {
+  .entrada-layout .cartaz { position: sticky; top: 24px; align-self: start; height: clamp(568px, 75vh, 820px); }
+}
 [data-slot="label"], .rotulo-filtro { font-size: 14px; font-weight: 650; line-height: 1.35; }
 [data-slot="input"], [data-slot="textarea"], .selecao select { background: var(--superficie); border: 1px solid var(--borda-campo); border-radius: 7px; color: var(--tinta); font-size: 16px; box-shadow: none; }
 [data-slot="input"], .selecao select { height: 46px; }
@@ -70,6 +91,25 @@ input::placeholder, textarea::placeholder { color: var(--cinza); }
 .acao-principal { width: 100%; height: 50px; justify-content: space-between; padding-inline: 19px; border-radius: 7px; font-size: 16px; font-weight: 650; background: var(--violeta); color: white; }
 .acao-principal svg { color: var(--lilas); }
 .acao-principal:hover { background: #4033a3; }
+/* A prévia e a página pública compartilham as cores da edição. */
+[data-cor-evento] {
+  --papel: color-mix(in srgb, var(--cor-evento) 6%, white);
+  --lilas: color-mix(in srgb, var(--cor-evento) 38%, #d3d3d3);
+  --lavanda: color-mix(in srgb, var(--cor-evento) 14%, white);
+  --linha: color-mix(in srgb, var(--cor-evento) 15%, #e3e3e3);
+  --borda-campo: color-mix(in srgb, var(--cor-evento) 20%, #858585);
+  --foco: color-mix(in srgb, var(--cor-evento) 55%, black);
+  --texto-opcao: var(--tinta);
+}
+.pagina-evento { min-height: 100dvh; background: var(--papel); }
+[data-cor-evento] .cartaz, [data-cor-evento] .nome-evento, [data-cor-evento] .acao-principal {
+  background: var(--cor-evento);
+  color: var(--texto-evento);
+}
+[data-cor-evento] .cartaz .ponto, [data-cor-evento] .acao-principal svg { color: currentColor; }
+[data-cor-evento] .nome-evento { width: fit-content; max-width: 100%; border-radius: 6px; padding: 4px 10px; }
+[data-cor-evento] .acao-principal { border: 1px solid currentColor; }
+[data-cor-evento] .acao-principal:hover { text-decoration: underline; text-underline-offset: 3px; }
 .acao-principal:focus-visible, .header-action:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .campo [role="alert"], .aviso-erro { color: #962e20; font-size: 14px; }
 .aviso-erro { background: #fff1e9; border-left: 3px solid currentColor; padding: 10px 13px; }

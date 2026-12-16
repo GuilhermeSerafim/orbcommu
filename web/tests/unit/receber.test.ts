@@ -29,7 +29,7 @@ it("devolve os erros de campo sem gravar", async () => {
   const resposta = await receberPedido(requisicao("{}"), gravar)
   expect(resposta.status).toBe(422)
   expect(await resposta.json()).toEqual({ campos: {
-    nome: "Informe como você quer ser chamado.",
+    nome: "Informe seu nome completo.",
     telefone: "Informe um WhatsApp com DDD, por exemplo (11) 91234-5678.",
   } })
   expect(gravar).not.toHaveBeenCalled()

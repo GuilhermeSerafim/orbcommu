@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { devices, expect } from "@playwright/test"
 import { test } from "../support/playwright"
+import { perfilTeste } from "../support/perfil"
 import { banco } from "../support/banco"
 import { comFixtureConvite } from "../support/convite"
 import { criarOperadores, fazerLogin } from "../support/operadores"
@@ -184,7 +185,7 @@ test("Cris confere a reserva quando o filtro aberto alcança 24 horas", async ({
     await expect(linhas.getByRole("group", { name: "Ações do pedido" })).toHaveCount(0)
     await expect(linhas.getByRole("button", { name: /^Histórico de / })).toHaveCount(2)
     const { nome, telefone } = pessoas[1].pedido
-    expect((await page.request.post("/api/pedidos", { data: { nome, telefone } })).ok()).toBe(true)
+    expect((await page.request.post("/api/pedidos", { data: { nome, telefone, ...perfilTeste } })).ok()).toBe(true)
     await filtro.selectOption("Todos")
     await expect(linhas).toHaveCount(3)
     await expect(linhas.last()).toContainText("Para analisar")
